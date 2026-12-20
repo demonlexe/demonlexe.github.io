@@ -1,0 +1,145 @@
+.landing {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 1rem;
+  background-image: var(--landing-pattern), var(--brand-gradient);
+  background-attachment: fixed;
+}
+
+.landing__card {
+  width: 100%;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem 1.5rem;
+  border-radius: 1.5rem;
+  background-color: var(--page-bg);
+  box-shadow: 0 1.5rem 3rem rgba(15, 10, 40, 0.35);
+}
+
+.landing__avatar {
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #5b21b6;
+}
+
+.landing__name {
+  margin: 1rem 0 0.25rem;
+  font-size: 2rem;
+}
+
+.landing__tagline {
+  margin-bottom: 1.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.landing__links {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.landing-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 2px solid rgba(91, 33, 182, 0.15);
+  background-color: #fff;
+  color: #1f1b2e;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 2px 0 rgba(91, 33, 182, 0.15);
+}
+
+.landing-link:hover,
+.landing-link:focus-visible {
+  border-color: #5b21b6;
+  color: #1f1b2e;
+}
+
+.landing-link:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.landing-link__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  font-size: 1.6rem;
+  color: #fff;
+  background-image: var(--brand-gradient);
+}
+
+.landing-link__icon--roblox {
+  background-image: none;
+  background-color: #111;
+}
+
+.landing-link__icon--recipes {
+  background-image: linear-gradient(135deg, #16a34a, #0d9488);
+}
+
+.landing-link__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.landing-link__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.landing-link__description {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.landing__footer {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.landing__footer a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-link {
+    transition:
+      transform 0.15s ease-out,
+      box-shadow 0.15s ease-out,
+      border-color 0.15s ease-out;
+  }
+
+  .landing-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 rgba(91, 33, 182, 0.2);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .landing {
+    padding: 1rem 0.75rem;
+  }
+
+  .landing__card {
+    padding: 2rem 1rem 1.25rem;
+  }
+}

@@ -1,0 +1,21 @@
+.recipes-intro {
+  max-width: 48rem;
+}
+
+.recipes-input {
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.recipes-totals {
+  padding-left: 1.25rem;
+  line-height: 2;
+}
+
+.recipes-ai-button {
+  border: none;
+  background-image: var(--brand-gradient);
+  font-family: var(--font-display);
+  font-weight: 700;
+}

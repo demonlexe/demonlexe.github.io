@@ -43,9 +43,16 @@ export function buildJsonLd(config: SiteConfig): string {
   return JSON.stringify(data).replaceAll('<', '\\u003c')
 }
 
-export function buildSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
+interface PageMeta {
+  title: string
+  description: string
+  keywords?: readonly string[]
+  /** Absolute canonical url. */
+  url: string
+}
+
+function buildPageTags(config: SiteConfig, page: PageMeta): HtmlTagDescriptor[] {
   const { seo, profile } = config
-  const url = siteUrl(config)
   const image = imageUrl(config)
 
   const meta = (
@@ -59,26 +66,38 @@ export function buildSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
   })
 
   return [
-    { tag: 'title', children: seo.title, injectTo: 'head-prepend' },
-    meta('name', 'description', seo.description),
-    meta('name', 'keywords', seo.keywords.join(', ')),
+    { tag: 'title', children: page.title, injectTo: 'head-prepend' },
+    meta('name', 'description', page.description),
+    ...(page.keywords ? [meta('name', 'keywords', page.keywords.join(', '))] : []),
     meta('name', 'author', profile.username),
     meta('name', 'robots', 'index, follow'),
-    { tag: 'link', attrs: { rel: 'canonical', href: url }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'canonical', href: page.url }, injectTo: 'head' },
 
     meta('property', 'og:type', 'website'),
-    meta('property', 'og:title', seo.title),
-    meta('property', 'og:description', seo.description),
-    meta('property', 'og:url', url),
+    meta('property', 'og:title', page.title),
+    meta('property', 'og:description', page.description),
+    meta('property', 'og:url', page.url),
     meta('property', 'og:locale', seo.locale),
     meta('property', 'og:site_name', profile.username),
     meta('property', 'og:image', image),
 
     meta('name', 'twitter:card', 'summary'),
-    meta('name', 'twitter:title', seo.title),
-    meta('name', 'twitter:description', seo.description),
+    meta('name', 'twitter:title', page.title),
+    meta('name', 'twitter:description', page.description),
     meta('name', 'twitter:image', image),
+  ]
+}
 
+/** Head tags for the Roblox portfolio page. */
+export function buildSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
+  const { seo } = config
+  return [
+    ...buildPageTags(config, {
+      title: seo.title,
+      description: seo.description,
+      keywords: seo.keywords,
+      url: `${siteUrl(config)}${seo.path}`,
+    }),
     {
       tag: 'script',
       attrs: { type: 'application/ld+json' },
@@ -88,31 +107,51 @@ export function buildSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
   ]
 }
 
+/** Head tags for the landing page at the site root. */
+export function buildLandingSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
+  return buildPageTags(config, { ...config.landing.seo, url: siteUrl(config) })
+}
+
+/** Head tags for the Recipes to Grocery List page. */
+export function buildRecipesSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
+  const { recipes } = config
+  return buildPageTags(config, { ...recipes.seo, url: `${siteUrl(config)}${recipes.path}` })
+}
+
 export function buildRobotsTxt(config: SiteConfig): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl(config)}${SITEMAP_FILENAME}\n`
 }
 
 export function buildSitemapXml(config: SiteConfig): string {
+  const root = siteUrl(config)
+  const urls = [root, ...config.landing.links.map((link) => `${root}${link.path}`)]
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    `  <url><loc>${escapeXml(siteUrl(config))}</loc></url>`,
+    ...urls.map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`),
     '</urlset>',
     '',
   ].join('\n')
 }
 
 /**
- * Injects title/meta/Open Graph/JSON-LD tags into index.html from `siteConfig`
- * (and fills `{{years}}` in the markup), and emits robots.txt and sitemap.xml on build.
+ * Injects title/meta/Open Graph/JSON-LD tags from `siteConfig` into each page's
+ * index.html (and fills `{{years}}` in the markup), and emits robots.txt and
+ * sitemap.xml on build.
  */
 export function seoPlugin(config: SiteConfig): Plugin {
   return {
     name: 'seo',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
+      const tagsByPath: Record<string, () => HtmlTagDescriptor[]> = {
+        '/index.html': () => buildLandingSeoTags(config),
+        [`/${config.seo.path}index.html`]: () => buildSeoTags(config),
+        [`/${config.recipes.path}index.html`]: () => buildRecipesSeoTags(config),
+      }
       return {
         html: html.replaceAll('{{years}}', String(yearsSince(config.profile.careerStartYear))),
-        tags: buildSeoTags(config),
+        tags: tagsByPath[ctx.path]?.() ?? [],
       }
     },
     buildStart() {

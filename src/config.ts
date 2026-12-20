@@ -88,9 +88,18 @@ export interface OtherWorkEntry {
   videos: readonly WorkVideo[];
 }
 
+/** Pages nested under the site root; each needs a matching `<path>index.html`. */
+export const PAGE_PATHS = {
+  portfolio: "rbx-portfolio/",
+  recipes: "recipes-to-grocery-list/",
+} as const;
+
+/** Search metadata for the Roblox portfolio page. */
 export interface SeoConfig {
   /** Absolute origin the site is served from (used for canonical, OG and sitemap urls). */
   siteUrl: string;
+  /** Portfolio page path under siteUrl, with a trailing slash. */
+  path: string;
   /** <title> and social title; keep it at or under 60 characters. */
   title: string;
   /** Meta description; keep it at or under 160 characters. */
@@ -99,6 +108,38 @@ export interface SeoConfig {
   keywords: readonly string[];
   /** Open Graph locale, e.g. en_US. */
   locale: string;
+}
+
+export interface PageSeo {
+  /** Keep it at or under 60 characters. */
+  title: string;
+  /** Keep it at or under 160 characters. */
+  description: string;
+}
+
+export type ToolIcon = "roblox" | "recipes";
+
+export interface ToolLink {
+  title: string;
+  /** One-line summary under the title; keep it at or under 60 characters. */
+  description: string;
+  /** Page path under the site root, with a trailing slash. */
+  path: string;
+  icon: ToolIcon;
+}
+
+export interface LandingConfig {
+  /** One-line summary shown under the name. */
+  tagline: string;
+  /** Link blocks, top to bottom; each is also listed in the sitemap. */
+  links: readonly ToolLink[];
+  seo: PageSeo;
+}
+
+export interface RecipesConfig {
+  /** Page path under the site root, with a trailing slash. */
+  path: string;
+  seo: PageSeo;
 }
 
 export interface PricingConfig {
@@ -132,6 +173,9 @@ export interface SiteConfig {
   /** Communities whose member counts are fetched live and totalled in About Me. */
   communities: readonly CommunityEntry[];
   seo: SeoConfig;
+  /** The site root: a vertical card of links to each project. */
+  landing: LandingConfig;
+  recipes: RecipesConfig;
 }
 
 export const siteConfig: SiteConfig = {
@@ -354,6 +398,7 @@ export const siteConfig: SiteConfig = {
   ],
   seo: {
     siteUrl: "https://demonlexe.github.io/",
+    path: PAGE_PATHS.portfolio,
     title: "DemonLexe | Roblox Developer for Hire",
     description: `Hire DemonLexe, a full-stack Roblox developer with ${yearsOfExperience}+ years of experience building engaging games, scripts, UI and backend systems.`,
     keywords: [
@@ -371,5 +416,35 @@ export const siteConfig: SiteConfig = {
       "DemonLexe",
     ],
     locale: "en_US",
+  },
+  landing: {
+    tagline: "Roblox developer and tool builder",
+    links: [
+      {
+        title: "Roblox Portfolio",
+        description: "Games, pricing, and contact for commissions",
+        path: PAGE_PATHS.portfolio,
+        icon: "roblox",
+      },
+      {
+        title: "Recipes → Grocery List",
+        description: "Combine recipes into one shopping list",
+        path: PAGE_PATHS.recipes,
+        icon: "recipes",
+      },
+    ],
+    seo: {
+      title: "DemonLexe | Projects and Tools",
+      description:
+        "DemonLexe's projects and tools in one place: a Roblox developer portfolio for commissions, plus small web tools like Recipes to Grocery List.",
+    },
+  },
+  recipes: {
+    path: PAGE_PATHS.recipes,
+    seo: {
+      title: "Recipes to Grocery List Calculator | DemonLexe",
+      description:
+        "Paste several recipes and get one combined grocery list with totals, plus a ready-made AI prompt that sorts it by store section.",
+    },
   },
 };
