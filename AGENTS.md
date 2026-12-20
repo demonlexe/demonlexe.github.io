@@ -25,7 +25,7 @@ For any change that affects the app's UI (components, styles, layout, copy, asse
    | ![before](<url>) | ![after](<url>) |
    ```
 
-5. If you cannot upload images to the PR directly, commit them to the PR branch under `.pr-screenshots/<branch-name>/` and link them with raw GitHub URLs pinned to the commit SHA, so the links keep working after the files are removed. Delete them in a follow-up commit before merging.
+5. If you cannot upload images to the PR directly, commit them to the PR branch under `.pr-screenshots/<branch-name>/` (git-ignored, so add them with `git add -f`) and link them with raw GitHub URLs pinned to the commit SHA, so the links keep working after the files are removed. Delete them in a follow-up commit before merging.
 
 If a change has no visible effect (refactors, tests, docs, config), say so in the PR description instead of attaching screenshots.
 
