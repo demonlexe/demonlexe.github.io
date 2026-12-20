@@ -9,25 +9,25 @@ import Tooltip from 'react-bootstrap/Tooltip'
 import { trackEvent } from '../analytics.ts'
 import Footer from '../components/Footer.tsx'
 import SiteHeader, { type SiteHeaderLink } from '../components/SiteHeader.tsx'
+import { sortByDepartment } from './departments.ts'
 import { buildAiPrompt, combineIngredients, formatIngredient } from './ingredients.ts'
 
 const HEADER_LINKS: readonly SiteHeaderLink[] = [
   { key: 'tool', label: 'Scroll to tool', href: '#tool' },
 ]
 
-const SAMPLE_RECIPE = `- 500g ground pork
-- 1 bunch garlic chives
-- 2 tbsp soy sauce
-- 1 tbsp sesame oil
-- 50 dumpling wrappers
-- 400g silken tofu
-- 200g ground pork
-- 2 tbsp doubanjiang
-- 1 tbsp soy sauce
-- 3 cloves garlic, minced
-- 500g baby bok choy
-- 4 cloves garlic, sliced
-- 1 tsp sesame oil`
+const SAMPLE_RECIPE = `• 1 lb ground pork (or any protein of choice)
+• 2 cups shredded cabbage
+• 1 carrot, grated
+• ½ onion, finely diced
+• 2 cloves garlic, minced
+• ½ tbsp chicken bouillon
+• 1 tbsp Maggi or soy sauce
+• Salt & pepper to taste
+• Egg roll wrappers
+• ½ cup soaked + chopped wood ear mushrooms
+• ½ cup finely diced Japanese sweet potato
+• ½ cup soaked mung bean noodles, cut short`
 
 type CopyStatus = 'idle' | 'copied' | 'failed'
 
@@ -82,7 +82,7 @@ function RecipesPage() {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const [totalsCopyStatus, setTotalsCopyStatus] = useState<CopyStatus>('idle')
 
-  const ingredients = useMemo(() => combineIngredients(recipe), [recipe])
+  const ingredients = useMemo(() => sortByDepartment(combineIngredients(recipe)), [recipe])
   const prompt = useMemo(() => buildAiPrompt(ingredients), [ingredients])
 
   async function copyToClipboard(text: string): Promise<CopyStatus> {
@@ -92,6 +92,16 @@ function RecipesPage() {
     } catch {
       return 'failed'
     }
+  }
+
+  function updateRecipe(text: string) {
+    setRecipe(text)
+    setCopyStatus('idle')
+    setTotalsCopyStatus('idle')
+  }
+
+  function clearRecipe() {
+    if (window.confirm('Clear all recipes? This removes everything in the box.')) updateRecipe('')
   }
 
   async function copyPrompt() {
@@ -144,7 +154,7 @@ function RecipesPage() {
               </li>
               <li>Lines without a quantity are kept as their own item.</li>
               <li>
-                <strong>Copy prompt to AI</strong> copies the combined list along with instructions
+                <strong>Copy prompt for AI</strong> copies the combined list along with instructions
                 for an AI assistant to sort it by grocery store section and recommend how much to
                 buy, rounding up.
               </li>
@@ -158,7 +168,7 @@ function RecipesPage() {
               across them.
             </p>
             <p>
-              I also wanted the list sorted by section of the store, so I added the Copy prompt to
+              I also wanted the list sorted by section of the store, so I added the Copy prompt for
               AI button: it copies the combined list with instructions for an AI to group it by
               section and suggest how much of each item to buy.
             </p>
@@ -203,17 +213,22 @@ function RecipesPage() {
                         <InfoIcon />
                       </Button>
                     </OverlayTrigger>
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      className="ms-auto"
+                      disabled={recipe === ''}
+                      onClick={clearRecipe}
+                    >
+                      Clear
+                    </Button>
                   </div>
                   <Form.Control
                     as="textarea"
                     className="recipes-input recipes-textbox"
                     rows={16}
                     value={recipe}
-                    onChange={(event) => {
-                      setRecipe(event.target.value)
-                      setCopyStatus('idle')
-                      setTotalsCopyStatus('idle')
-                    }}
+                    onChange={(event) => updateRecipe(event.target.value)}
                     spellCheck={false}
                   />
                 </Form.Group>
@@ -224,8 +239,25 @@ function RecipesPage() {
               </Col>
 
               <Col md>
-                <h3 id="totals-heading" className="h5 fw-bold mb-3 d-flex align-items-center gap-2">
+                <h3 id="totals-heading" className="h5 fw-bold mb-3 d-flex align-items-center gap-1">
                   Total ingredients
+                  <OverlayTrigger
+                    placement="top"
+                    overlay={
+                      <Tooltip id="totals-sort-tips">
+                        Sorted by grocery store department, so items you&apos;ll find together are
+                        listed together. Anything unrecognized is at the end.
+                      </Tooltip>
+                    }
+                  >
+                    <Button
+                      variant="link"
+                      className="recipes-icon-button p-1 lh-1"
+                      aria-label="How total ingredients are sorted"
+                    >
+                      <InfoIcon />
+                    </Button>
+                  </OverlayTrigger>
                   <Button
                     variant="link"
                     className="recipes-icon-button p-1 lh-1"
@@ -259,7 +291,7 @@ function RecipesPage() {
                     onClick={copyPrompt}
                     aria-describedby="ai-button-help"
                   >
-                    Copy prompt to AI
+                    Copy prompt for AI
                   </Button>
                   <p role="status" className="small mb-0">
                     {copyStatus === 'copied' &&
