@@ -3,6 +3,8 @@ import type { SiteConfig } from '../src/config.ts'
 import { siteConfig } from '../src/config.ts'
 import {
   buildJsonLd,
+  buildLandingSeoTags,
+  buildRecipesSeoTags,
   buildRobotsTxt,
   buildSeoTags,
   buildSitemapXml,
@@ -15,15 +17,37 @@ const config: SiteConfig = {
   ...siteConfig,
   seo: {
     siteUrl: 'https://example.test/',
+    path: 'portfolio/',
     title: 'Example Title',
     description: 'Example description.',
     keywords: ['alpha', 'beta', 'gamma'],
     locale: 'en_US',
   },
+  landing: {
+    ...siteConfig.landing,
+    seo: { title: 'Landing Title', description: 'Landing description.' },
+    links: [
+      { title: 'Portfolio', description: 'Games', path: 'portfolio/', icon: 'roblox' },
+      { title: 'Recipes', description: 'Lists', path: 'recipes/', icon: 'recipes' },
+    ],
+  },
+  recipes: {
+    path: 'recipes/',
+    seo: { title: 'Recipes Title', description: 'Recipes description.' },
+  },
 }
 
 function findTag(tags: Tag[], tag: string, attr: string, value: string) {
   return tags.find((t) => t.tag === tag && t.attrs?.[attr] === value)
+}
+
+type TransformIndexHtml = (
+  html: string,
+  ctx: { path: string },
+) => { html: string; tags: Tag[] }
+
+function transform(plugin: ReturnType<typeof seoPlugin>, html: string, path: string) {
+  return (plugin.transformIndexHtml as unknown as TransformIndexHtml)(html, { path })
 }
 
 describe('buildSeoTags', () => {
@@ -51,9 +75,9 @@ describe('buildSeoTags', () => {
     )
   })
 
-  it('links the absolute canonical url', () => {
+  it('links the absolute canonical url of the portfolio page', () => {
     expect(findTag(tags, 'link', 'rel', 'canonical')?.attrs?.href).toBe(
-      'https://example.test/',
+      'https://example.test/portfolio/',
     )
   })
 
@@ -63,7 +87,7 @@ describe('buildSeoTags', () => {
     expect(og('og:type')).toBe('website')
     expect(og('og:title')).toBe('Example Title')
     expect(og('og:description')).toBe('Example description.')
-    expect(og('og:url')).toBe('https://example.test/')
+    expect(og('og:url')).toBe('https://example.test/portfolio/')
     expect(og('og:locale')).toBe('en_US')
     expect(og('og:site_name')).toBe(config.profile.username)
     expect(og('og:image')).toBe('https://example.test/headshot.png')
@@ -94,8 +118,53 @@ describe('buildSeoTags', () => {
       seo: { ...config.seo, siteUrl: 'https://example.test' },
     })
     expect(findTag(noSlash, 'link', 'rel', 'canonical')?.attrs?.href).toBe(
+      'https://example.test/portfolio/',
+    )
+  })
+})
+
+describe('buildLandingSeoTags', () => {
+  const tags = buildLandingSeoTags(config)
+
+  it('uses the landing title and description', () => {
+    expect(tags.find((t) => t.tag === 'title')?.children).toBe('Landing Title')
+    expect(findTag(tags, 'meta', 'name', 'description')?.attrs?.content).toBe(
+      'Landing description.',
+    )
+    expect(findTag(tags, 'meta', 'property', 'og:title')?.attrs?.content).toBe('Landing Title')
+  })
+
+  it('points canonical and og:url at the site root', () => {
+    expect(findTag(tags, 'link', 'rel', 'canonical')?.attrs?.href).toBe('https://example.test/')
+    expect(findTag(tags, 'meta', 'property', 'og:url')?.attrs?.content).toBe(
       'https://example.test/',
     )
+  })
+
+  it('is indexable and shares the headshot image', () => {
+    expect(findTag(tags, 'meta', 'name', 'robots')?.attrs?.content).toBe('index, follow')
+    expect(findTag(tags, 'meta', 'property', 'og:image')?.attrs?.content).toBe(
+      'https://example.test/headshot.png',
+    )
+  })
+
+  it('leaves the Person JSON-LD to the portfolio page', () => {
+    expect(findTag(tags, 'script', 'type', 'application/ld+json')).toBeUndefined()
+  })
+})
+
+describe('buildRecipesSeoTags', () => {
+  const tags = buildRecipesSeoTags(config)
+
+  it('uses the recipes title, description and page url', () => {
+    expect(tags.find((t) => t.tag === 'title')?.children).toBe('Recipes Title')
+    expect(findTag(tags, 'meta', 'name', 'description')?.attrs?.content).toBe(
+      'Recipes description.',
+    )
+    expect(findTag(tags, 'link', 'rel', 'canonical')?.attrs?.href).toBe(
+      'https://example.test/recipes/',
+    )
+    expect(findTag(tags, 'meta', 'name', 'robots')?.attrs?.content).toBe('index, follow')
   })
 })
 
@@ -144,11 +213,15 @@ describe('buildRobotsTxt', () => {
 })
 
 describe('buildSitemapXml', () => {
-  it('lists the canonical url', () => {
+  it('lists the landing page and every tool page', () => {
     const xml = buildSitemapXml(config)
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-    expect(xml).toContain('<loc>https://example.test/</loc>')
+    expect([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])).toEqual([
+      'https://example.test/',
+      'https://example.test/portfolio/',
+      'https://example.test/recipes/',
+    ])
   })
 
   it('escapes XML special characters in the url', () => {
@@ -161,20 +234,32 @@ describe('buildSitemapXml', () => {
 })
 
 describe('seoPlugin', () => {
-  it('provides the SEO tags through transformIndexHtml', () => {
-    const plugin = seoPlugin(config)
-    const result = (plugin.transformIndexHtml as unknown as (html: string) => { tags: unknown })('<p></p>')
+  it('injects the landing tags into the root index.html', () => {
+    const result = transform(seoPlugin(config), '<p></p>', '/index.html')
+    expect(result.tags).toEqual(buildLandingSeoTags(config))
+  })
+
+  it('injects the portfolio tags into the portfolio index.html', () => {
+    const result = transform(seoPlugin(config), '<p></p>', '/portfolio/index.html')
     expect(result.tags).toEqual(buildSeoTags(config))
   })
 
-  it('fills the {{years}} placeholder in index.html from the career start year', () => {
+  it('injects the recipes tags into the recipes index.html', () => {
+    const result = transform(seoPlugin(config), '<p></p>', '/recipes/index.html')
+    expect(result.tags).toEqual(buildRecipesSeoTags(config))
+  })
+
+  it('injects nothing into unknown pages', () => {
+    const result = transform(seoPlugin(config), '<p></p>', '/other/index.html')
+    expect(result.tags).toEqual([])
+  })
+
+  it('fills the {{years}} placeholder from the career start year', () => {
     const plugin = seoPlugin({
       ...config,
       profile: { ...config.profile, careerStartYear: new Date().getFullYear() - 7 },
     })
-    const result = (plugin.transformIndexHtml as unknown as (html: string) => { html: string })(
-      '<p>{{years}}+ years, again {{years}}+</p>',
-    )
+    const result = transform(plugin, '<p>{{years}}+ years, again {{years}}+</p>', '/portfolio/index.html')
     expect(result.html).toBe('<p>7+ years, again 7+</p>')
   })
 

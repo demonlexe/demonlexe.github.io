@@ -25,19 +25,38 @@ npm run lint     # run oxlint
 npm test         # run vitest unit/component tests
 ```
 
+## Pages
+
+The site is a Vite multi-page build. Each page has its own `index.html`, so
+GitHub Pages serves nested paths (and their `#section` links) directly:
+
+| URL                         | HTML                                 | Entry                   |
+| --------------------------- | ------------------------------------ | ----------------------- |
+| `/`                         | `index.html`                         | `src/landing/main.tsx`  |
+| `/rbx-portfolio/`           | `rbx-portfolio/index.html`           | `src/main.tsx`          |
+| `/recipes-to-grocery-list/` | `recipes-to-grocery-list/index.html` | `src/recipes/main.tsx`  |
+
+Page paths live in `PAGE_PATHS` (`src/config.ts`); `build/pages.ts` turns them
+into the build inputs. To add a page, add its path there, create
+`<path>index.html`, and add a link block to `siteConfig.landing.links`.
+
 ## Project structure
 
 ```
 src/
   components/
-    Header.tsx    # top navigation bar (brand, availability lozenge, nav tabs)
-    Footer.tsx    # site footer (name + license notice)
-  config.ts       # site configuration (availability, robloxUserId)
-  App.tsx         # page shell: Header / main / Footer
-  index.css       # global styles (imported after Bootstrap)
-  main.tsx        # entry point; imports Bootstrap CSS first
+    SiteHeader.tsx  # shared sticky header (brand, optional badge, links)
+    Header.tsx      # portfolio header: SiteHeader + availability lozenge + tabs
+    Footer.tsx      # shared footer (title, All projects link, license notice)
+  landing/          # site root: vertical card of links to each project
+  recipes/          # Recipes to Grocery List calculator
+  config.ts         # site configuration (page paths, portfolio, landing, SEO)
+  App.tsx           # Roblox portfolio page
+  index.css         # global styles (imported after Bootstrap)
+  main.tsx          # portfolio entry point; imports Bootstrap CSS first
 
 build/
+  pages.ts           # build inputs per page + dev trailing-slash redirect
   robloxHeadshot.ts  # Vite plugin: fetches the avatar headshot for config.robloxUserId
 ```
 
@@ -50,11 +69,13 @@ rather than from the browser. Building therefore requires network access.
 
 ## SEO
 
-Search metadata lives in `siteConfig.seo` (`src/config.ts`): `siteUrl`, `title`
-(≤60 chars), `description` (≤160 chars), and `keywords`. The Vite plugin in
-`build/seo.ts` turns that into the `<title>`, description/keywords meta, canonical
-link, Open Graph and Twitter tags, and schema.org `Person` JSON-LD in
-`index.html`, and emits `robots.txt` and `sitemap.xml` into `dist/` on build.
+Portfolio search metadata lives in `siteConfig.seo` (`src/config.ts`): `siteUrl`,
+`path`, `title` (≤60 chars), `description` (≤160 chars), and `keywords`; the
+landing and recipes pages use `siteConfig.landing.seo` and `siteConfig.recipes.seo`.
+The Vite plugin in `build/seo.ts` injects each page's `<title>`, description meta,
+canonical link, and Open Graph and Twitter tags (plus keywords and schema.org
+`Person` JSON-LD on the portfolio), and emits `robots.txt` and a `sitemap.xml`
+listing every page into `dist/` on build.
 Update `siteUrl` if the site moves to a custom domain.
 
 ## Bootstrap

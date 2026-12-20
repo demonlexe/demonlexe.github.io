@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { siteConfig } from "./config.ts";
+import { PAGE_PATHS, siteConfig } from "./config.ts";
 import { yearsSince } from "./experience.ts";
 
 describe("siteConfig", () => {
@@ -197,5 +197,53 @@ describe("siteConfig", () => {
       expect(tool.description.length).toBeGreaterThan(0);
       expect(tool.url).toMatch(/^https:\/\//);
     }
+  });
+
+  describe("page paths", () => {
+    it("nests the Roblox portfolio and the recipes tool under their own paths", () => {
+      expect(PAGE_PATHS).toEqual({
+        portfolio: "rbx-portfolio/",
+        recipes: "recipes-to-grocery-list/",
+      });
+    });
+
+    it("serves the portfolio SEO metadata from the portfolio path", () => {
+      expect(siteConfig.seo.path).toBe(PAGE_PATHS.portfolio);
+    });
+  });
+
+  describe("landing", () => {
+    it("lists Roblox Portfolio first, then Recipes -> Grocery List", () => {
+      expect(siteConfig.landing.links.map((link) => [link.title, link.path, link.icon])).toEqual([
+        ["Roblox Portfolio", PAGE_PATHS.portfolio, "roblox"],
+        ["Recipes → Grocery List", PAGE_PATHS.recipes, "recipes"],
+      ]);
+    });
+
+    it("gives every link a short description", () => {
+      for (const link of siteConfig.landing.links) {
+        expect(link.description.length).toBeGreaterThan(0);
+        expect(link.description.length).toBeLessThanOrEqual(60);
+      }
+    });
+
+    it("keeps the landing title and description within search result limits", () => {
+      expect(siteConfig.landing.seo.title.length).toBeLessThanOrEqual(60);
+      expect(siteConfig.landing.seo.description.length).toBeGreaterThanOrEqual(70);
+      expect(siteConfig.landing.seo.description.length).toBeLessThanOrEqual(160);
+    });
+  });
+
+  describe("recipes", () => {
+    it("serves the recipes SEO metadata from the recipes path", () => {
+      expect(siteConfig.recipes.path).toBe(PAGE_PATHS.recipes);
+    });
+
+    it("keeps the recipes title and description within search result limits", () => {
+      expect(siteConfig.recipes.seo.title.length).toBeLessThanOrEqual(60);
+      expect(siteConfig.recipes.seo.description.length).toBeGreaterThanOrEqual(70);
+      expect(siteConfig.recipes.seo.description.length).toBeLessThanOrEqual(160);
+      expect(siteConfig.recipes.seo.title).toMatch(/grocery list/i);
+    });
   });
 });

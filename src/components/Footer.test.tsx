@@ -22,4 +22,11 @@ describe('Footer', () => {
     render(<Footer />)
     expect(screen.getByText("DemonLexe's portfolio")).toBeInTheDocument()
   })
+
+  it('links back to the landing page with all projects', () => {
+    render(<Footer />)
+    const link = screen.getByRole('link', { name: /All projects/ })
+    expect(link).toHaveAttribute('href', '/')
+    expect(link).not.toHaveAttribute('target')
+  })
 })
