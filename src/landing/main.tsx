@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { startAnalytics } from '../analytics.ts'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import '@fontsource/chakra-petch/500.css'
 import '@fontsource/chakra-petch/700.css'
@@ -12,3 +13,5 @@ createRoot(document.getElementById('root')!).render(
     <LandingPage />
   </StrictMode>,
 )
+
+startAnalytics('Landing')

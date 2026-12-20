@@ -8,10 +8,12 @@ describe('RecipesPage', () => {
   beforeEach(() => {
     writeText.mockReset().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    window.gtag = vi.fn()
   })
 
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'clipboard')
+    delete window.gtag
   })
 
   function typeRecipe(text: string) {
@@ -83,6 +85,10 @@ describe('RecipesPage', () => {
     expect(prompt).toContain('- 335g milk')
     expect(prompt).toMatch(/section of the grocery store/i)
     expect(screen.getByRole('status')).toHaveTextContent(/copied/i)
+    expect(window.gtag).toHaveBeenCalledWith('event', 'generate_ai_prompt', {
+      item_count: 1,
+      result: 'copied',
+    })
   })
 
   it('says so when the clipboard is unavailable', async () => {
@@ -94,6 +100,11 @@ describe('RecipesPage', () => {
     })
 
     expect(screen.getByRole('status')).toHaveTextContent(/couldn't copy/i)
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event',
+      'generate_ai_prompt',
+      expect.objectContaining({ result: 'failed' }),
+    )
   })
 
   it('disables the AI button when there is nothing to copy', () => {

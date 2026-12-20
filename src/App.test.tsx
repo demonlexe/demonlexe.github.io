@@ -321,6 +321,30 @@ describe('App', () => {
       expect(screen.getByRole('link', { name: 'Stack' })).not.toHaveClass('active')
     })
 
+    it('sends a view_section analytics event once per section scrolled into view', () => {
+      const gtag = vi.fn()
+      window.gtag = gtag
+      try {
+        const { container } = render(<App />)
+        const stack = container.querySelector('#stack') as Element
+        const fire = () =>
+          act(() => {
+            observers[0].callback(
+              [{ target: stack, isIntersecting: true } as IntersectionObserverEntry],
+              {} as IntersectionObserver,
+            )
+          })
+
+        fire()
+        fire()
+
+        const sectionViews = gtag.mock.calls.filter((call) => call[1] === 'view_section')
+        expect(sectionViews).toEqual([['event', 'view_section', { section: 'stack' }]])
+      } finally {
+        delete window.gtag
+      }
+    })
+
     it('ignores non-intersecting entries', () => {
       const { container } = render(<App />)
 

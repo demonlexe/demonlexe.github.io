@@ -141,10 +141,16 @@ describe('buildLandingSeoTags', () => {
     )
   })
 
-  it('is indexable and shares the headshot image', () => {
+  it('is indexable and previews with the real headshot instead of the Roblox avatar', () => {
     expect(findTag(tags, 'meta', 'name', 'robots')?.attrs?.content).toBe('index, follow')
     expect(findTag(tags, 'meta', 'property', 'og:image')?.attrs?.content).toBe(
-      'https://example.test/headshot.png',
+      `https://example.test/${config.landing.headshot}`,
+    )
+    expect(findTag(tags, 'meta', 'name', 'twitter:image')?.attrs?.content).toBe(
+      `https://example.test/${config.landing.headshot}`,
+    )
+    expect(findTag(tags, 'meta', 'property', 'og:site_name')?.attrs?.content).toBe(
+      config.landing.name,
     )
   })
 

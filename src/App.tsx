@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { trackEvent } from './analytics.ts'
 import Container from 'react-bootstrap/Container'
 import AboutMe from './components/AboutMe.tsx'
 import ContactInfo from './components/ContactInfo.tsx'
@@ -17,7 +18,13 @@ const SECTION_IDS: readonly HeaderTab[] = ['home', 'work', 'stack', 'pricing', '
 
 function App() {
   const [activeTab, setActiveTab] = useState<HeaderTab>('home')
-  useActiveSection(SECTION_IDS, setActiveTab)
+  const lastViewedSection = useRef<HeaderTab | null>(null)
+  useActiveSection(SECTION_IDS, (section) => {
+    setActiveTab(section)
+    if (lastViewedSection.current === section) return
+    lastViewedSection.current = section
+    trackEvent('view_section', { section })
+  })
 
   return (
     <div className="d-flex flex-column min-vh-100">

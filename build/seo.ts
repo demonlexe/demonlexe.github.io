@@ -49,11 +49,15 @@ interface PageMeta {
   keywords?: readonly string[]
   /** Absolute canonical url. */
   url: string
+  /** Absolute preview image url; defaults to the Roblox headshot. */
+  image?: string
+  /** Defaults to the Roblox username. */
+  siteName?: string
 }
 
 function buildPageTags(config: SiteConfig, page: PageMeta): HtmlTagDescriptor[] {
   const { seo, profile } = config
-  const image = imageUrl(config)
+  const image = page.image ?? imageUrl(config)
 
   const meta = (
     key: 'name' | 'property',
@@ -78,7 +82,7 @@ function buildPageTags(config: SiteConfig, page: PageMeta): HtmlTagDescriptor[] 
     meta('property', 'og:description', page.description),
     meta('property', 'og:url', page.url),
     meta('property', 'og:locale', seo.locale),
-    meta('property', 'og:site_name', profile.username),
+    meta('property', 'og:site_name', page.siteName ?? profile.username),
     meta('property', 'og:image', image),
 
     meta('name', 'twitter:card', 'summary'),
@@ -109,7 +113,13 @@ export function buildSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
 
 /** Head tags for the landing page at the site root. */
 export function buildLandingSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
-  return buildPageTags(config, { ...config.landing.seo, url: siteUrl(config) })
+  const { landing } = config
+  return buildPageTags(config, {
+    ...landing.seo,
+    url: siteUrl(config),
+    image: `${siteUrl(config)}${landing.headshot}`,
+    siteName: landing.name,
+  })
 }
 
 /** Head tags for the Recipes to Grocery List page. */
