@@ -1,0 +1,50 @@
+{
+  "produce": [
+    "apple", "asparagus", "avocado", "banana", "basil", "bean sprout", "bell pepper", "berry",
+    "blueberry", "bok choy", "broccoli", "cabbage", "carrot", "cauliflower", "celery", "chili",
+    "chilli", "chive", "cilantro", "corn", "cucumber", "daikon", "dill", "eggplant",
+    "garlic", "ginger", "green bean", "green onion", "herbs", "jalapeño", "jalapeno", "kale",
+    "leek", "lemon", "lemon juice", "lemongrass", "lettuce", "lime", "lime juice", "mango", "mint",
+    "mushroom", "napa cabbage", "onion", "orange", "parsley", "pea", "pineapple", "potato",
+    "pumpkin", "radish", "red pepper", "rosemary", "scallion", "shallot", "shiitake", "spinach",
+    "squash", "strawberry",
+    "sweet potato", "thai chili", "thyme", "tofu", "tomato", "zucchini"
+  ],
+  "meat-seafood": [
+    "bacon", "beef", "brisket", "chicken", "clam", "cod", "crab", "duck", "fish", "ground beef",
+    "ground pork", "ham", "lamb", "mussel", "pork", "prawn", "ribs", "salmon", "sausage", "scallop",
+    "shrimp", "squid", "steak", "tilapia", "turkey"
+  ],
+  "dairy-refrigerated": [
+    "butter", "buttermilk", "cheddar", "cheese", "cream", "cream cheese", "dumpling wrapper", "egg",
+    "egg roll wrapper", "ghee", "half and half", "heavy cream", "kimchi", "milk", "mozzarella",
+    "parmesan", "sour cream", "wonton wrapper", "yogurt"
+  ],
+  "bakery": ["baguette", "bread", "bun", "pita", "tortilla"],
+  "pantry": [
+    "almond", "baking powder", "baking soda", "breadcrumbs", "brown sugar", "cashew", "chocolate",
+    "cocoa", "cornstarch", "flour", "honey", "lentil", "maple syrup", "noodle", "oats", "panko",
+    "pasta", "peanut", "rice", "rice noodle", "sesame seed", "spaghetti", "sugar", "vanilla",
+    "vanilla extract", "walnut", "yeast"
+  ],
+  "canned-jarred": [
+    "bamboo shoot", "black beans", "broth", "canned tomatoes", "canned tuna", "chickpea",
+    "coconut cream", "coconut milk", "crushed tomatoes", "diced tomatoes", "kidney beans",
+    "peanut butter", "stock", "tomato paste", "tomato sauce", "water chestnut"
+  ],
+  "oils-sauces": [
+    "black bean sauce", "chili oil", "chili sauce", "cooking wine", "doubanjiang", "fish sauce",
+    "gochujang", "hoisin", "hot sauce", "ketchup", "mayonnaise", "mirin", "miso", "mustard", "oil",
+    "olive oil", "oyster sauce", "rice vinegar", "sambal", "sesame oil", "shaoxing wine",
+    "soy sauce", "sriracha", "vegetable oil", "vinegar", "worcestershire"
+  ],
+  "spices": [
+    "bay leaf", "bay leaves", "black pepper", "bouillon", "chili flakes", "chili powder",
+    "cinnamon", "cumin", "curry powder", "five spice", "garam masala", "garlic powder",
+    "ground ginger", "msg", "nutmeg", "onion powder", "oregano", "paprika", "pepper",
+    "peppercorn", "red pepper flakes", "salt", "sichuan peppercorn", "star anise", "turmeric",
+    "white pepper"
+  ],
+  "frozen": ["frozen", "ice cream"],
+  "beverages": ["beer", "coffee", "juice", "sake", "tea", "wine"]
+}

@@ -8,6 +8,20 @@
   resize: vertical;
 }
 
+.recipes-textbox,
+.recipes-textbox:focus {
+  background-color: #fff;
+}
+
+.recipes-icon-button {
+  color: var(--bs-secondary-color);
+}
+
+.recipes-icon-button:hover,
+.recipes-icon-button:focus-visible {
+  color: var(--bs-body-color);
+}
+
 .recipes-totals {
   padding-left: 1.25rem;
   line-height: 2;
