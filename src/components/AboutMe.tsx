@@ -96,6 +96,8 @@ function AboutMe({
               href={`https://discord.com/users/${encodeURIComponent(contact.discordUserId)}`}
               target="_blank"
               rel="noreferrer"
+              data-analytics-event="generate_lead"
+              data-analytics-method="discord"
             >
               Discord ↗
             </a>

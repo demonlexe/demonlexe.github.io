@@ -33,3 +33,6 @@ repomix-output.xml
 
 # Worktrees
 .worktrees/
+
+# PR screenshots (commit with `git add -f` only when linking them from a PR)
+.pr-screenshots/

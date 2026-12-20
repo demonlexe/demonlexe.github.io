@@ -4,6 +4,7 @@ import Col from 'react-bootstrap/Col'
 import Container from 'react-bootstrap/Container'
 import Form from 'react-bootstrap/Form'
 import Row from 'react-bootstrap/Row'
+import { trackEvent } from '../analytics.ts'
 import Footer from '../components/Footer.tsx'
 import SiteHeader, { type SiteHeaderLink } from '../components/SiteHeader.tsx'
 import { buildAiPrompt, combineIngredients, formatIngredient } from './ingredients.ts'
@@ -36,12 +37,15 @@ function RecipesPage() {
   const prompt = useMemo(() => buildAiPrompt(ingredients), [ingredients])
 
   async function copyPrompt() {
+    let result: CopyStatus
     try {
       await navigator.clipboard.writeText(prompt)
-      setCopyStatus('copied')
+      result = 'copied'
     } catch {
-      setCopyStatus('failed')
+      result = 'failed'
     }
+    setCopyStatus(result)
+    trackEvent('generate_ai_prompt', { item_count: ingredients.length, result })
   }
 
   return (

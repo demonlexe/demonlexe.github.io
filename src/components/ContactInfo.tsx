@@ -13,7 +13,13 @@ function ContactInfo({ contact = siteConfig.contact }: ContactInfoProps) {
     <div className="mt-4">
       <ul aria-label="Contact links" className="list-unstyled mb-0 d-flex flex-column gap-3 fs-4">
         <li>
-          <a href={discordUrl} target="_blank" rel="noreferrer">
+          <a
+            href={discordUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="generate_lead"
+            data-analytics-method="discord"
+          >
             Discord (demonlexe)
           </a>
           <span
@@ -26,12 +32,24 @@ function ContactInfo({ contact = siteConfig.contact }: ContactInfoProps) {
           </span>
         </li>
         <li>
-          <a href={robloxUrl} target="_blank" rel="noreferrer">
+          <a
+            href={robloxUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="generate_lead"
+            data-analytics-method="roblox"
+          >
             Roblox Profile
           </a>
         </li>
         <li>
-          <a href={githubUrl} target="_blank" rel="noreferrer">
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="generate_lead"
+            data-analytics-method="github"
+          >
             GitHub
           </a>
         </li>

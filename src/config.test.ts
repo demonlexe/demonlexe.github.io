@@ -212,7 +212,18 @@ describe("siteConfig", () => {
     });
   });
 
+  it("configures the Google Tag Manager container used on every page", () => {
+    expect(siteConfig.analytics.gtmContainerId).toBe("GTM-58H835CX");
+  });
+
   describe("landing", () => {
+    it("introduces me by real name as a full-stack developer, with my LinkedIn", () => {
+      expect(siteConfig.landing.name).toBe("Alexis Kaufman");
+      expect(siteConfig.landing.tagline).toBe("Full-stack developer");
+      expect(siteConfig.landing.linkedinUrl).toBe("https://www.linkedin.com/in/alexiskau");
+      expect(siteConfig.landing.headshot).toBe("alexis-headshot.jpg");
+    });
+
     it("lists Roblox Portfolio first, then Recipes -> Grocery List", () => {
       expect(siteConfig.landing.links.map((link) => [link.title, link.path, link.icon])).toEqual([
         ["Roblox Portfolio", PAGE_PATHS.portfolio, "roblox"],

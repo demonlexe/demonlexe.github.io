@@ -122,6 +122,17 @@ describe('GameCard', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
   })
 
+  it('tags the game link as a select_content analytics event', async () => {
+    loadLive.mockResolvedValue(info({ name: 'Pick a Gear Tower', imageUrl: null }))
+
+    render(<GameCard placeId={PLACE_ID} />)
+
+    const link = await screen.findByRole('link', { name: /Pick a Gear Tower/ })
+    expect(link).toHaveAttribute('data-analytics-event', 'select_content')
+    expect(link).toHaveAttribute('data-analytics-content-type', 'game')
+    expect(link).toHaveAttribute('data-analytics-content-id', String(PLACE_ID))
+  })
+
   it('omits the image when none is available', async () => {
     loadLive.mockResolvedValue(info({ name: 'No Pic', imageUrl: null }))
 

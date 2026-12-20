@@ -269,6 +269,8 @@ describe("AboutMe", () => {
     expect(link).toHaveAttribute("href", "https://discord.com/users/123456789");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer");
+    expect(link).toHaveAttribute("data-analytics-event", "generate_lead");
+    expect(link).toHaveAttribute("data-analytics-method", "discord");
     expect(bio).toHaveTextContent("Hello there.");
     expect(bio).toHaveTextContent("Message me! Discord ↗");
   });

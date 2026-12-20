@@ -129,8 +129,14 @@ export interface ToolLink {
 }
 
 export interface LandingConfig {
+  /** Full name shown as the heading. */
+  name: string;
   /** One-line summary shown under the name. */
   tagline: string;
+  /** Linked with the LinkedIn logo next to the name. */
+  linkedinUrl: string;
+  /** Photo file under public/, relative to the site root. */
+  headshot: string;
   /** Link blocks, top to bottom; each is also listed in the sitemap. */
   links: readonly ToolLink[];
   seo: PageSeo;
@@ -176,6 +182,10 @@ export interface SiteConfig {
   /** The site root: a vertical card of links to each project. */
   landing: LandingConfig;
   recipes: RecipesConfig;
+  analytics: {
+    /** Google Tag Manager container loaded on every page in production builds. */
+    gtmContainerId: string;
+  };
 }
 
 export const siteConfig: SiteConfig = {
@@ -418,7 +428,10 @@ export const siteConfig: SiteConfig = {
     locale: "en_US",
   },
   landing: {
-    tagline: "Roblox developer and tool builder",
+    name: "Alexis Kaufman",
+    tagline: "Full-stack developer",
+    linkedinUrl: "https://www.linkedin.com/in/alexiskau",
+    headshot: "alexis-headshot.jpg",
     links: [
       {
         title: "Roblox Portfolio",
@@ -434,9 +447,9 @@ export const siteConfig: SiteConfig = {
       },
     ],
     seo: {
-      title: "DemonLexe | Projects and Tools",
+      title: "Alexis Kaufman | Full-stack Developer",
       description:
-        "DemonLexe's projects and tools in one place: a Roblox developer portfolio for commissions, plus small web tools like Recipes to Grocery List.",
+        "Projects and tools by Alexis Kaufman, a full-stack developer: a Roblox game development portfolio plus web tools like Recipes to Grocery List.",
     },
   },
   recipes: {
@@ -446,5 +459,8 @@ export const siteConfig: SiteConfig = {
       description:
         "Paste several recipes and get one combined grocery list with totals, plus a ready-made AI prompt that sorts it by store section.",
     },
+  },
+  analytics: {
+    gtmContainerId: "GTM-58H835CX",
   },
 };

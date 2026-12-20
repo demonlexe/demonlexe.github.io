@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { startAnalytics } from './analytics.ts'
 // Bootstrap CSS is imported first so that styles from components
 // (and src/index.css) take precedence over the framework defaults.
 import 'bootstrap/dist/css/bootstrap.min.css'
@@ -13,3 +14,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+startAnalytics('Roblox Portfolio')

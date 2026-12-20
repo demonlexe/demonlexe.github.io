@@ -97,6 +97,9 @@ function GameCard({ placeId }: GameCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="stretched-link text-decoration-none"
+                data-analytics-event="select_content"
+                data-analytics-content-type="game"
+                data-analytics-content-id={placeId}
               >
                 {state.info.name}
               </a>

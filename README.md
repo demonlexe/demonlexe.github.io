@@ -78,6 +78,29 @@ canonical link, and Open Graph and Twitter tags (plus keywords and schema.org
 listing every page into `dist/` on build.
 Update `siteUrl` if the site moves to a custom domain.
 
+## Analytics
+
+`build/analytics.ts` injects the Google Tag Manager container
+(`siteConfig.analytics.gtmContainerId`) into every page. `window.gtag` and
+`dataLayer` are defined on the dev server too, but GTM itself only loads in
+production builds, so local visits aren't recorded; inspect `window.dataLayer`
+in the browser console to see events while developing.
+
+`src/analytics.ts` sends [GA4 events](https://developers.google.com/analytics/devguides/collection/ga4/events):
+
+| Event                | When                                                            |
+| -------------------- | --------------------------------------------------------------- |
+| `screen_view`        | Each page loads (`screen_name`: Landing, Roblox Portfolio, ...) |
+| `view_section`       | A portfolio section scrolls into view                           |
+| `link_click`         | Any link is clicked (url, text, domain, outbound, section)      |
+| `generate_lead`      | A Discord / Roblox / GitHub contact link is clicked             |
+| `select_content`     | A tool card, game, or LinkedIn link is clicked                  |
+| `generate_ai_prompt` | "Give prompt to AI" is clicked (item count, copied or failed)   |
+
+To send a semantic event from a link, add `data-analytics-event="<name>"` plus
+`data-analytics-<param>` attributes; `data-analytics-content-type="tool"` is sent
+as `content_type: 'tool'`. For anything else, call `trackEvent(name, params)`.
+
 ## Bootstrap
 
 Bootstrap's stylesheet is imported first in `src/main.tsx` so that project

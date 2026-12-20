@@ -4,15 +4,42 @@ import { siteConfig } from '../config.ts'
 import LandingPage from './LandingPage.tsx'
 
 describe('LandingPage', () => {
-  it('shows the avatar headshot, name, and landing tagline', () => {
+  it('shows my real headshot, full name, and "Full-stack developer" tagline', () => {
     render(<LandingPage />)
 
-    expect(screen.getByRole('img', { name: "DemonLexe's Roblox avatar headshot" })).toHaveAttribute(
+    expect(screen.getByRole('img', { name: 'Alexis Kaufman' })).toHaveAttribute(
       'src',
-      '/headshot.png',
+      '/alexis-headshot.jpg',
     )
-    expect(screen.getByRole('heading', { level: 1, name: 'DemonLexe' })).toBeInTheDocument()
-    expect(screen.getByText(siteConfig.landing.tagline)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Alexis Kaufman' })).toBeInTheDocument()
+    expect(screen.getByText('Full-stack developer')).toBeInTheDocument()
+  })
+
+  it('links to LinkedIn with its logo right next to the name, in a new tab', () => {
+    render(<LandingPage />)
+
+    const link = screen.getByRole('link', { name: 'Alexis Kaufman on LinkedIn' })
+    expect(link).toHaveAttribute('href', siteConfig.landing.linkedinUrl)
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link.getAttribute('rel') ?? '').toMatch(/noopener|noreferrer/)
+    expect(within(link).getByTestId('linkedin-logo')).toBeInTheDocument()
+
+    const heading = screen.getByRole('heading', { level: 1, name: 'Alexis Kaufman' })
+    expect(heading.parentElement).toContainElement(link)
+  })
+
+  it('tags LinkedIn and tool clicks for analytics', () => {
+    render(<LandingPage />)
+
+    const linkedin = screen.getByRole('link', { name: 'Alexis Kaufman on LinkedIn' })
+    expect(linkedin).toHaveAttribute('data-analytics-event', 'select_content')
+    expect(linkedin).toHaveAttribute('data-analytics-content-type', 'social')
+    expect(linkedin).toHaveAttribute('data-analytics-content-id', 'linkedin')
+
+    const portfolio = screen.getByRole('link', { name: /Roblox Portfolio/ })
+    expect(portfolio).toHaveAttribute('data-analytics-event', 'select_content')
+    expect(portfolio).toHaveAttribute('data-analytics-content-type', 'tool')
+    expect(portfolio).toHaveAttribute('data-analytics-content-id', 'rbx-portfolio')
   })
 
   it('renders one link block per tool, in order, pointing at the nested pages', () => {

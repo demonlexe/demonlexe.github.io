@@ -26,9 +26,29 @@
   box-shadow: 0 0 0 3px #5b21b6;
 }
 
-.landing__name {
+.landing__name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 1rem 0 0.25rem;
+}
+
+.landing__name {
+  margin: 0;
   font-size: 2rem;
+}
+
+.landing__linkedin {
+  display: inline-flex;
+  font-size: 1.75rem;
+  border-radius: 0.3rem;
+}
+
+.landing__linkedin:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
 }
 
 .landing__tagline {

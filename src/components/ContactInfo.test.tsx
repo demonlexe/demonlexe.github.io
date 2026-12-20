@@ -60,6 +60,17 @@ describe('ContactInfo', () => {
     expect(screen.getAllByRole('img')).toHaveLength(1)
   })
 
+  it('opens every contact link in a new tab and tags it as a generate_lead event', () => {
+    render(<ContactInfo />)
+
+    const methods = screen.getAllByRole('link').map((link) => {
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('data-analytics-event', 'generate_lead')
+      return link.getAttribute('data-analytics-method')
+    })
+    expect(methods).toEqual(['discord', 'roblox', 'github'])
+  })
+
   it('renders the contact links at a larger font size', () => {
     render(<ContactInfo />)
 
