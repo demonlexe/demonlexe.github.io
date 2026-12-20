@@ -17,7 +17,7 @@ describe('RecipesPage', () => {
   })
 
   function typeRecipe(text: string) {
-    fireEvent.change(screen.getByRole('textbox', { name: 'Full recipe' }), { target: { value: text } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'All recipes' }), { target: { value: text } })
   }
 
   function totals() {
@@ -61,7 +61,7 @@ describe('RecipesPage', () => {
   it('starts with a sample recipe already combined', () => {
     render(<RecipesPage />)
 
-    expect(screen.getByRole('textbox', { name: 'Full recipe' })).not.toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'All recipes' })).not.toHaveValue('')
     expect(totals().length).toBeGreaterThan(0)
   })
 
@@ -72,19 +72,81 @@ describe('RecipesPage', () => {
     expect(totals()).toEqual(['335g milk', '2 eggs', 'Salt'])
   })
 
-  it('copies an AI prompt with the combined list when "Give prompt to AI" is clicked', async () => {
+  it('copies the total ingredients from an icon-only button in the heading', async () => {
+    render(<RecipesPage />)
+    typeRecipe('55g milk\n2 eggs\n280g milk')
+
+    const heading = screen.getByRole('heading', { name: /Total ingredients/ })
+    const copyButton = within(heading).getByRole('button', { name: 'Copy total ingredients' })
+    expect(copyButton).toHaveTextContent('')
+
+    await act(async () => {
+      fireEvent.click(copyButton)
+    })
+
+    expect(writeText).toHaveBeenCalledWith('335g milk\n2 eggs')
+    expect(copyButton).toHaveAccessibleName('Copied total ingredients')
+    expect(window.gtag).toHaveBeenCalledWith('event', 'copy_ingredients', {
+      item_count: 2,
+      result: 'copied',
+    })
+
+    typeRecipe('1 egg')
+    expect(copyButton).toHaveAccessibleName('Copy total ingredients')
+  })
+
+  it('disables the copy icon when there are no ingredients', () => {
+    render(<RecipesPage />)
+    typeRecipe('   \n')
+
+    expect(screen.getByRole('button', { name: 'Copy total ingredients' })).toBeDisabled()
+  })
+
+  it('shows input tips when hovering the info icon next to "All recipes"', async () => {
+    render(<RecipesPage />)
+
+    const info = screen.getByRole('button', { name: 'Recipe input tips' })
+    expect(screen.getByText('All recipes').nextElementSibling).toBe(info)
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+
+    fireEvent.mouseOver(info)
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Remove instructions from the recipe. Each new line is considered a new ingredient.',
+    )
+  })
+
+  it('gives the recipe textbox the white textbox style', () => {
+    render(<RecipesPage />)
+
+    expect(screen.getByRole('textbox', { name: 'All recipes' })).toHaveClass('recipes-textbox')
+  })
+
+  it('explains what the AI button does in helper text below it', () => {
+    render(<RecipesPage />)
+
+    expect(screen.getByRole('button', { name: 'Copy prompt to AI' })).toHaveAccessibleDescription(
+      'Creates a prompt that asks an agent to categorize by department so shopping is easier.',
+    )
+  })
+
+  it('copies an AI prompt with the combined list when "Copy prompt to AI" is clicked', async () => {
     render(<RecipesPage />)
     typeRecipe('55g milk\n280g milk')
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Give prompt to AI' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Copy prompt to AI' }))
     })
 
     expect(writeText).toHaveBeenCalledTimes(1)
     const prompt = writeText.mock.calls[0][0]
     expect(prompt).toContain('- 335g milk')
     expect(prompt).toMatch(/section of the grocery store/i)
-    expect(screen.getByRole('status')).toHaveTextContent(/copied/i)
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent(/copied/i)
+    const button = screen.getByRole('button', { name: 'Copy prompt to AI' })
+    expect(button.nextElementSibling).toBe(status)
+    expect(button.parentElement).toHaveClass('d-flex', 'align-items-center')
     expect(window.gtag).toHaveBeenCalledWith('event', 'generate_ai_prompt', {
       item_count: 1,
       result: 'copied',
@@ -96,10 +158,11 @@ describe('RecipesPage', () => {
     render(<RecipesPage />)
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Give prompt to AI' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Copy prompt to AI' }))
     })
 
     expect(screen.getByRole('status')).toHaveTextContent(/couldn't copy/i)
+    expect(screen.getByRole('textbox', { name: 'AI prompt' })).toHaveClass('recipes-textbox')
     expect(window.gtag).toHaveBeenCalledWith(
       'event',
       'generate_ai_prompt',
@@ -112,7 +175,7 @@ describe('RecipesPage', () => {
     typeRecipe('   \n')
 
     expect(totals()).toEqual([])
-    expect(screen.getByRole('button', { name: 'Give prompt to AI' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Copy prompt to AI' })).toBeDisabled()
   })
 
   it('has a footer linking back to all projects', () => {
