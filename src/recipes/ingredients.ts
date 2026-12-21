@@ -61,6 +61,25 @@ const UNIT_RE = /^([a-z]+)\.?(?:\s+|$)(.*)$/i
 // Bullets, dashes, checkboxes, and "1." / "1)" list numbering.
 const BULLET_RE = /^\s*(?:[-*+•·‣◦▪▫●○■□–—>☐☑☒✓✔]+|\[\s*[xX✓]?\s*\]|\d+[.)](?=\s))\s*/
 
+const MARKDOWN_LINK_RE = /\[([^\]]*)\]\([^\s)]*\)/g
+const URL_RE = /<?(?:https?:\/\/|www\.)[^\s<>()]+>?/gi
+const KEYCAP_RE = /[\d#*]\uFE0F?\u20E3/gu
+// Anything outside printable ASCII, whitespace, letters, combining marks, numbers (incl. ½),
+// and punctuation (incl. • and –): emoji, ▢ and other symbols, zero-width and control characters.
+const DISALLOWED_RE = /[^\x20-\x7E\s\p{L}\p{M}\p{N}\p{P}]|[\uFE00-\uFE0F\u20E3]/gu
+
+/**
+ * Removes links (keeping a markdown link's text), emoji, symbols like the "▢" checkbox recipe
+ * sites add, and invisible characters.
+ */
+export function sanitizeLine(line: string): string {
+  return line
+    .replace(MARKDOWN_LINK_RE, '$1')
+    .replace(URL_RE, '')
+    .replace(KEYCAP_RE, '')
+    .replace(DISALLOWED_RE, '')
+}
+
 export function stripBullet(line: string): string {
   let text = line
   for (let previous = ''; previous !== text; ) {
@@ -94,7 +113,7 @@ function cleanName(text: string): string {
 
 /** Reads one recipe line; every non-blank line is an item, with or without a quantity. */
 export function parseLine(line: string): ParsedLine | null {
-  const text = stripBullet(line)
+  const text = stripBullet(sanitizeLine(line))
   if (!text) return null
 
   const match = QUANTITY_RE.exec(text)
@@ -117,30 +136,45 @@ export function parseLine(line: string): ParsedLine | null {
   return { name, amount: { quantity, unit } }
 }
 
-/** Parses every line and adds up matching items (same name, same unit) in first-seen order. */
-export function combineIngredients(text: string): Ingredient[] {
+export interface ScaledRecipe {
+  text: string
+  scale: number
+}
+
+/**
+ * Parses every line of every recipe, multiplies quantities by the recipe's scale, and adds up
+ * matching items (same name, same unit) in first-seen order.
+ */
+export function combineRecipes(recipes: readonly ScaledRecipe[]): Ingredient[] {
   const byKey = new Map<string, Ingredient>()
 
-  for (const line of text.split(/\r?\n/)) {
-    const parsed = parseLine(line)
-    if (!parsed) continue
+  for (const { text, scale } of recipes) {
+    for (const line of text.split(/\r?\n/)) {
+      const parsed = parseLine(line)
+      if (!parsed) continue
 
-    const key = parsed.name.toLowerCase()
-    let ingredient = byKey.get(key)
-    if (!ingredient) {
-      ingredient = { name: parsed.name, amounts: [] }
-      byKey.set(key, ingredient)
-    }
+      const key = parsed.name.toLowerCase()
+      let ingredient = byKey.get(key)
+      if (!ingredient) {
+        ingredient = { name: parsed.name, amounts: [] }
+        byKey.set(key, ingredient)
+      }
 
-    if (parsed.amount) {
-      const { quantity, unit } = parsed.amount
-      const existing = ingredient.amounts.find((amount) => amount.unit === unit)
-      if (existing) existing.quantity += quantity
-      else ingredient.amounts.push({ quantity, unit })
+      if (parsed.amount) {
+        const quantity = parsed.amount.quantity * scale
+        const { unit } = parsed.amount
+        const existing = ingredient.amounts.find((amount) => amount.unit === unit)
+        if (existing) existing.quantity += quantity
+        else ingredient.amounts.push({ quantity, unit })
+      }
     }
   }
 
   return [...byKey.values()]
+}
+
+export function combineIngredients(text: string): Ingredient[] {
+  return combineRecipes([{ text, scale: 1 }])
 }
 
 function formatAmount({ quantity, unit }: Amount): string {

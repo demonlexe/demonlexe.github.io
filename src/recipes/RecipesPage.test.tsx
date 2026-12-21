@@ -31,8 +31,16 @@ describe('RecipesPage', () => {
 
     const nav = container.querySelector('nav') as HTMLElement
     expect(nav).toHaveClass('site-header')
-    expect(within(nav).getByText('Recipes to Grocery List Calculator')).toBeInTheDocument()
+    expect(within(nav).getByText('DemonLexe Tools')).toBeInTheDocument()
     expect(screen.queryByTestId('availability-lozenge')).not.toBeInTheDocument()
+  })
+
+  it('names the calculator in the page heading', () => {
+    render(<RecipesPage />)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Recipes to Grocery List Calculator',
+    )
   })
 
   it('has a single "Scroll to tool" header link pointing at the tool', () => {
@@ -97,12 +105,125 @@ describe('RecipesPage', () => {
       expect(screen.getByRole('textbox', { name: 'All recipes' })).not.toHaveValue('')
     })
 
-    it('sits at the right end of the "All recipes" header row', () => {
+    it('sits at the right end of the recipe view header row', () => {
       render(<RecipesPage />)
 
-      const row = screen.getByText('All recipes').parentElement as HTMLElement
+      const row = screen.getByRole('group', { name: 'Recipe view' }).parentElement as HTMLElement
       expect(row.lastElementChild).toBe(clearButton())
       expect(clearButton()).toHaveClass('ms-auto')
+    })
+  })
+
+  it('drops ▢ checkboxes and emoji pasted from recipe sites', () => {
+    render(<RecipesPage />)
+    typeRecipe('▢ 2 eggs 🥚\n▢ 1 egg')
+
+    expect(totals()).toEqual(['2 eggs', '1 egg'])
+  })
+
+  describe('By recipe view', () => {
+    function showByRecipe() {
+      fireEvent.click(screen.getByRole('radio', { name: 'By recipe' }))
+    }
+
+    function showAllRecipes() {
+      fireEvent.click(screen.getByRole('radio', { name: 'All recipes' }))
+    }
+
+    function recipeBox(position: number) {
+      return screen.getByRole('textbox', { name: `Recipe ${position} ingredients` })
+    }
+
+    it('starts on the "All recipes" view', () => {
+      render(<RecipesPage />)
+
+      expect(screen.getByRole('radio', { name: 'All recipes' })).toBeChecked()
+      expect(screen.getByRole('radio', { name: 'By recipe' })).not.toBeChecked()
+      expect(screen.queryByRole('textbox', { name: 'Recipe 1 ingredients' })).not.toBeInTheDocument()
+    })
+
+    it('shows the sample as one named recipe at 1x', () => {
+      render(<RecipesPage />)
+      showByRecipe()
+
+      expect(screen.queryByRole('textbox', { name: 'All recipes' })).not.toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Recipe 1 name' })).toHaveValue('Egg rolls')
+      expect(screen.getByRole('combobox', { name: 'Recipe 1 scale' })).toHaveDisplayValue('1x')
+      expect((recipeBox(1) as HTMLTextAreaElement).value).toMatch(/^• 1 lb ground pork/)
+    })
+
+    it('adds recipes and shows them in "All recipes" separated by a blank line', () => {
+      render(<RecipesPage />)
+      typeRecipe('2 eggs')
+      showByRecipe()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add recipe' }))
+      expect(screen.getByRole('textbox', { name: 'Recipe 2 name' })).toHaveValue('Recipe 2')
+      fireEvent.change(recipeBox(2), { target: { value: '1 cup milk\nsalt' } })
+      showAllRecipes()
+
+      expect(screen.getByRole('textbox', { name: 'All recipes' })).toHaveValue(
+        '2 eggs\n\n1 cup milk\nsalt',
+      )
+      expect(totals()).toEqual(['2 eggs', '1 cup milk', 'salt'])
+    })
+
+    it('splits "All recipes" into separate recipes at blank lines', () => {
+      render(<RecipesPage />)
+      typeRecipe('2 eggs\n\n1 cup milk')
+      showByRecipe()
+
+      expect(recipeBox(1)).toHaveValue('2 eggs')
+      expect(recipeBox(2)).toHaveValue('1 cup milk')
+    })
+
+    it('scales each recipe in the totals, from fractions to multiples', () => {
+      render(<RecipesPage />)
+      typeRecipe('1 lb pork\n\n1 lb pork\n2 eggs')
+      showByRecipe()
+
+      fireEvent.change(screen.getByRole('combobox', { name: 'Recipe 1 scale' }), {
+        target: { value: '0.25' },
+      })
+      fireEvent.change(screen.getByRole('combobox', { name: 'Recipe 2 scale' }), {
+        target: { value: '1.5' },
+      })
+
+      expect(totals()).toEqual(['1.75 lb pork', '3 eggs'])
+    })
+
+    it('keeps names and scales after editing in "All recipes"', () => {
+      render(<RecipesPage />)
+      typeRecipe('2 eggs')
+      showByRecipe()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Recipe 1 name' }), {
+        target: { value: 'Omelette' },
+      })
+      fireEvent.change(screen.getByRole('combobox', { name: 'Recipe 1 scale' }), {
+        target: { value: '2' },
+      })
+      showAllRecipes()
+
+      expect(screen.getByText(/1 recipe is scaled/)).toBeInTheDocument()
+      typeRecipe('3 eggs')
+      showByRecipe()
+
+      expect(screen.getByRole('textbox', { name: 'Recipe 1 name' })).toHaveValue('Omelette')
+      expect(screen.getByRole('combobox', { name: 'Recipe 1 scale' })).toHaveDisplayValue('2x')
+      expect(totals()).toEqual(['6 eggs'])
+    })
+
+    it('removes a recipe but always keeps at least one', () => {
+      render(<RecipesPage />)
+      typeRecipe('2 eggs\n\n1 cup milk')
+      showByRecipe()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove recipe 1' }))
+
+      expect(recipeBox(1)).toHaveValue('1 cup milk')
+      expect(screen.queryByRole('textbox', { name: 'Recipe 2 ingredients' })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Remove recipe 1' })).toBeDisabled()
+      expect(totals()).toEqual(['1 cup milk'])
     })
   })
 
@@ -162,11 +283,11 @@ describe('RecipesPage', () => {
     expect(screen.getByRole('button', { name: 'Copy total ingredients' })).toBeDisabled()
   })
 
-  it('shows input tips when hovering the info icon next to "All recipes"', async () => {
+  it('shows input tips when hovering the info icon next to the view switch', async () => {
     render(<RecipesPage />)
 
     const info = screen.getByRole('button', { name: 'Recipe input tips' })
-    expect(screen.getByText('All recipes').nextElementSibling).toBe(info)
+    expect(screen.getByRole('group', { name: 'Recipe view' }).nextElementSibling).toBe(info)
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
 
     fireEvent.mouseOver(info)

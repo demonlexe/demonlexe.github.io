@@ -2,10 +2,58 @@ import { describe, expect, it } from 'vitest'
 import {
   buildAiPrompt,
   combineIngredients,
+  combineRecipes,
   formatIngredient,
   parseLine,
+  sanitizeLine,
   stripBullet,
 } from './ingredients.ts'
+
+describe('sanitizeLine', () => {
+  it.each([
+    ['▢ 2 eggs', ' 2 eggs'],
+    ['▢2 eggs', '2 eggs'],
+    ['2 eggs ▢', '2 eggs '],
+  ])('removes the ▢ checkbox from %j', (input, expected) => {
+    expect(sanitizeLine(input)).toBe(expected)
+  })
+
+  it.each([
+    ['🧄 3 cloves garlic', ' 3 cloves garlic'],
+    ['2 eggs 🥚🥚', '2 eggs '],
+    ['1 cup flour 👩🏽‍🍳', '1 cup flour '],
+    ['1️⃣ 2 cups rice', ' 2 cups rice'],
+    ['1 tsp salt ❤️', '1 tsp salt '],
+    ['Pepper ★ ™ © ® →', 'Pepper     '],
+  ])('removes emoji and symbols from %j', (input, expected) => {
+    expect(sanitizeLine(input)).toBe(expected)
+  })
+
+  it('removes zero-width and control characters', () => {
+    expect(sanitizeLine('2\u200b eggs\u200d\u0007')).toBe('2 eggs')
+  })
+
+  it('keeps unicode fractions, ranges, and accented letters', () => {
+    expect(sanitizeLine('1½–2 cups crème fraîche, jalapeño')).toBe(
+      '1½–2 cups crème fraîche, jalapeño',
+    )
+  })
+
+  it.each([
+    ['1 cup flour https://amzn.to/3xYz?tag=abc', '1 cup flour '],
+    ['2 tbsp gochujang (http://example.com/gochujang)', '2 tbsp gochujang ()'],
+    ['1 tsp salt www.example.com/salt', '1 tsp salt '],
+    ['1 tsp salt <https://example.com>', '1 tsp salt '],
+    ['2 cups [bread flour](https://example.com/flour)', '2 cups bread flour'],
+    ['https://example.com/recipe', ''],
+  ])('removes links from %j', (input, expected) => {
+    expect(sanitizeLine(input)).toBe(expected)
+  })
+
+  it('keeps bullet characters for stripBullet to remove', () => {
+    expect(sanitizeLine('• 2 eggs')).toBe('• 2 eggs')
+  })
+})
 
 describe('stripBullet', () => {
   it.each([
@@ -80,6 +128,34 @@ describe('parseLine', () => {
     expect(parseLine('Buttercream')).toEqual({ name: 'Buttercream', amount: null })
   })
 
+  it('reads lines pasted from recipe sites with ▢ checkboxes', () => {
+    expect(parseLine('▢ 2 tablespoons soy sauce')).toEqual({
+      name: 'soy sauce',
+      amount: { quantity: 2, unit: 'tbsp' },
+    })
+    expect(parseLine('▢ Salt, to taste')).toEqual({ name: 'Salt', amount: null })
+  })
+
+  it('drops emoji from the name and skips lines that are only emoji', () => {
+    expect(parseLine('🧄 3 cloves garlic 🧄')).toEqual({
+      name: 'garlic',
+      amount: { quantity: 3, unit: 'clove' },
+    })
+    expect(parseLine('▢ 🥚')).toBeNull()
+  })
+
+  it('drops links from the name and skips lines that are only a link', () => {
+    expect(parseLine('▢ 2 cups [bread flour](https://example.com/flour)')).toEqual({
+      name: 'bread flour',
+      amount: { quantity: 2, unit: 'cup' },
+    })
+    expect(parseLine('1 tbsp gochujang (https://amzn.to/abc)')).toEqual({
+      name: 'gochujang',
+      amount: { quantity: 1, unit: 'tbsp' },
+    })
+    expect(parseLine('• https://example.com/recipe')).toBeNull()
+  })
+
   it('does not mistake a word starting with a unit for a unit', () => {
     expect(parseLine('2 green onions')).toEqual({
       name: 'green onions',
@@ -118,10 +194,38 @@ describe('combineIngredients', () => {
     ])
   })
 
+  it('combines a checkbox-pasted line with a plain one', () => {
+    expect(combineIngredients('▢ 2 eggs\n1 egg 🥚\n3 eggs')).toEqual([
+      { name: 'eggs', amounts: [{ quantity: 5, unit: '' }] },
+      { name: 'egg', amounts: [{ quantity: 1, unit: '' }] },
+    ])
+  })
+
   it('handles Windows line endings', () => {
     expect(combineIngredients('1 egg\r\n2 egg')).toEqual([
       { name: 'egg', amounts: [{ quantity: 3, unit: '' }] },
     ])
+  })
+})
+
+describe('combineRecipes', () => {
+  it('multiplies each recipe by its scale before adding them up', () => {
+    expect(
+      combineRecipes([
+        { text: '1 lb pork\n2 eggs\nSalt', scale: 0.5 },
+        { text: '1 lb pork\n1 egg', scale: 2 },
+      ]),
+    ).toEqual([
+      { name: 'pork', amounts: [{ quantity: 2.5, unit: 'lb' }] },
+      { name: 'eggs', amounts: [{ quantity: 1, unit: '' }] },
+      { name: 'Salt', amounts: [] },
+      { name: 'egg', amounts: [{ quantity: 2, unit: '' }] },
+    ])
+  })
+
+  it('matches combineIngredients for a single recipe at 1x', () => {
+    const text = '55g milk\n2 eggs\n280g milk'
+    expect(combineRecipes([{ text, scale: 1 }])).toEqual(combineIngredients(text))
   })
 })
 

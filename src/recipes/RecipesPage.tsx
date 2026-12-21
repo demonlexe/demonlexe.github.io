@@ -5,12 +5,15 @@ import Container from 'react-bootstrap/Container'
 import Form from 'react-bootstrap/Form'
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger'
 import Row from 'react-bootstrap/Row'
+import ToggleButton from 'react-bootstrap/ToggleButton'
+import ToggleButtonGroup from 'react-bootstrap/ToggleButtonGroup'
 import Tooltip from 'react-bootstrap/Tooltip'
 import { trackEvent } from '../analytics.ts'
 import Footer from '../components/Footer.tsx'
 import SiteHeader, { type SiteHeaderLink } from '../components/SiteHeader.tsx'
 import { sortByDepartment } from './departments.ts'
-import { buildAiPrompt, combineIngredients, formatIngredient } from './ingredients.ts'
+import { buildAiPrompt, combineRecipes, formatIngredient } from './ingredients.ts'
+import { createRecipe, joinRecipes, type Recipe, SCALES, splitRecipes } from './recipeList.ts'
 
 const HEADER_LINKS: readonly SiteHeaderLink[] = [
   { key: 'tool', label: 'Scroll to tool', href: '#tool' },
@@ -30,6 +33,11 @@ const SAMPLE_RECIPE = `• 1 lb ground pork (or any protein of choice)
 • ½ cup soaked mung bean noodles, cut short`
 
 type CopyStatus = 'idle' | 'copied' | 'failed'
+type RecipeView = 'all' | 'by-recipe'
+
+function initialRecipes(): Recipe[] {
+  return [{ ...createRecipe(0, SAMPLE_RECIPE), name: 'Egg rolls' }]
+}
 
 function InfoIcon() {
   return (
@@ -78,11 +86,14 @@ function CopyIcon({ copied }: { copied: boolean }) {
 }
 
 function RecipesPage() {
-  const [recipe, setRecipe] = useState(SAMPLE_RECIPE)
+  const [recipes, setRecipes] = useState(initialRecipes)
+  const [view, setView] = useState<RecipeView>('all')
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const [totalsCopyStatus, setTotalsCopyStatus] = useState<CopyStatus>('idle')
 
-  const ingredients = useMemo(() => sortByDepartment(combineIngredients(recipe)), [recipe])
+  const allText = joinRecipes(recipes)
+  const scaledCount = recipes.filter((recipe) => recipe.scale !== 1).length
+  const ingredients = useMemo(() => sortByDepartment(combineRecipes(recipes)), [recipes])
   const prompt = useMemo(() => buildAiPrompt(ingredients), [ingredients])
 
   async function copyToClipboard(text: string): Promise<CopyStatus> {
@@ -94,14 +105,20 @@ function RecipesPage() {
     }
   }
 
-  function updateRecipe(text: string) {
-    setRecipe(text)
+  function updateRecipes(next: Recipe[]) {
+    setRecipes(next)
     setCopyStatus('idle')
     setTotalsCopyStatus('idle')
   }
 
-  function clearRecipe() {
-    if (window.confirm('Clear all recipes? This removes everything in the box.')) updateRecipe('')
+  function updateRecipe(id: number, changes: Partial<Recipe>) {
+    updateRecipes(recipes.map((recipe) => (recipe.id === id ? { ...recipe, ...changes } : recipe)))
+  }
+
+  function clearRecipes() {
+    if (window.confirm('Clear all recipes? This removes everything in the box.')) {
+      updateRecipes([createRecipe(0)])
+    }
   }
 
   async function copyPrompt() {
@@ -119,7 +136,7 @@ function RecipesPage() {
   return (
     <div className="d-flex flex-column min-vh-100">
       <SiteHeader
-        brand="Recipes to Grocery List Calculator"
+        brand="DemonLexe Tools"
         brandHref="#intro"
         brandClassName="fs-4"
         links={HEADER_LINKS}
@@ -129,7 +146,7 @@ function RecipesPage() {
         <section id="intro" aria-labelledby="intro-heading" className="py-5">
           <Container className="recipes-intro">
             <h1 id="intro-heading" className="mb-3">
-              Turn a pile of recipes into one grocery list
+              Recipes to Grocery List Calculator
             </h1>
 
             <h2 className="h4 mt-4">How it works</h2>
@@ -153,6 +170,11 @@ function RecipesPage() {
                 minced&rdquo; counts toward garlic.
               </li>
               <li>Lines without a quantity are kept as their own item.</li>
+              <li>
+                Switch to <strong>By recipe</strong> to name each recipe and scale it, from 1/4x
+                to 4x. In <strong>All recipes</strong>, a blank line separates one recipe from the
+                next.
+              </li>
               <li>
                 <strong>Copy prompt for AI</strong> copies the combined list along with instructions
                 for an AI assistant to sort it by grocery store section and recommend how much to
@@ -193,45 +215,148 @@ function RecipesPage() {
             </h2>
             <Row className="g-4 align-items-start">
               <Col md>
-                <Form.Group controlId="recipe-input">
-                  <div className="d-flex align-items-center gap-1 mb-2">
-                    <Form.Label className="h5 fw-bold mb-0">All recipes</Form.Label>
-                    <OverlayTrigger
-                      placement="right"
-                      overlay={
-                        <Tooltip id="recipe-input-tips">
-                          Remove instructions from the recipe. Each new line is considered a new
-                          ingredient.
-                        </Tooltip>
+                <div className="d-flex align-items-center gap-1 mb-2">
+                  <ToggleButtonGroup
+                    type="radio"
+                    name="recipe-view"
+                    aria-label="Recipe view"
+                    value={view}
+                    onChange={(next: RecipeView) => setView(next)}
+                  >
+                    <ToggleButton
+                      id="recipe-view-all"
+                      value="all"
+                      variant="outline-dark"
+                      size="sm"
+                      className="recipes-view-toggle"
+                    >
+                      All recipes
+                    </ToggleButton>
+                    <ToggleButton
+                      id="recipe-view-by-recipe"
+                      value="by-recipe"
+                      variant="outline-dark"
+                      size="sm"
+                      className="recipes-view-toggle"
+                    >
+                      By recipe
+                    </ToggleButton>
+                  </ToggleButtonGroup>
+                  <OverlayTrigger
+                    placement="right"
+                    overlay={
+                      <Tooltip id="recipe-input-tips">
+                        Remove instructions from the recipe. Each new line is considered a new
+                        ingredient.
+                      </Tooltip>
+                    }
+                  >
+                    <Button
+                      variant="link"
+                      className="recipes-icon-button p-1 lh-1"
+                      aria-label="Recipe input tips"
+                    >
+                      <InfoIcon />
+                    </Button>
+                  </OverlayTrigger>
+                  <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    className="ms-auto"
+                    disabled={allText === ''}
+                    onClick={clearRecipes}
+                  >
+                    Clear
+                  </Button>
+                </div>
+
+                {view === 'all' ? (
+                  <>
+                    <Form.Control
+                      as="textarea"
+                      aria-label="All recipes"
+                      aria-describedby="all-recipes-help"
+                      className="recipes-input recipes-textbox"
+                      rows={16}
+                      value={allText}
+                      onChange={(event) => updateRecipes(splitRecipes(event.target.value, recipes))}
+                      spellCheck={false}
+                    />
+                    <Form.Text id="all-recipes-help" as="p" className="mt-2 mb-0">
+                      Leave a blank line between recipes.
+                      {scaledCount > 0 &&
+                        ` ${scaledCount} ${scaledCount === 1 ? 'recipe is' : 'recipes are'} scaled; switch to By recipe to change it.`}
+                    </Form.Text>
+                  </>
+                ) : (
+                  <>
+                    {recipes.map((recipe, index) => {
+                      const position = index + 1
+                      return (
+                        <div key={recipe.id} className="recipes-card mb-3">
+                          <div className="d-flex align-items-center gap-2 mb-2">
+                            <Form.Control
+                              aria-label={`Recipe ${position} name`}
+                              className="recipes-textbox fw-bold"
+                              size="sm"
+                              value={recipe.name}
+                              onChange={(event) =>
+                                updateRecipe(recipe.id, { name: event.target.value })
+                              }
+                            />
+                            <Form.Select
+                              aria-label={`Recipe ${position} scale`}
+                              className="recipes-textbox recipes-scale"
+                              size="sm"
+                              value={String(recipe.scale)}
+                              onChange={(event) =>
+                                updateRecipe(recipe.id, { scale: Number(event.target.value) })
+                              }
+                            >
+                              {SCALES.map((scale) => (
+                                <option key={scale.label} value={String(scale.value)}>
+                                  {scale.label}
+                                </option>
+                              ))}
+                            </Form.Select>
+                            <Button
+                              variant="outline-secondary"
+                              size="sm"
+                              aria-label={`Remove recipe ${position}`}
+                              title="Remove recipe"
+                              disabled={recipes.length === 1}
+                              onClick={() =>
+                                updateRecipes(recipes.filter((other) => other.id !== recipe.id))
+                              }
+                            >
+                              &times;
+                            </Button>
+                          </div>
+                          <Form.Control
+                            as="textarea"
+                            aria-label={`Recipe ${position} ingredients`}
+                            className="recipes-input recipes-textbox"
+                            rows={6}
+                            value={recipe.text}
+                            onChange={(event) =>
+                              updateRecipe(recipe.id, { text: event.target.value })
+                            }
+                            spellCheck={false}
+                          />
+                        </div>
+                      )
+                    })}
+                    <Button
+                      variant="outline-dark"
+                      size="sm"
+                      onClick={() =>
+                        updateRecipes([...recipes, createRecipe(recipes.length)])
                       }
                     >
-                      <Button
-                        variant="link"
-                        className="recipes-icon-button p-1 lh-1"
-                        aria-label="Recipe input tips"
-                      >
-                        <InfoIcon />
-                      </Button>
-                    </OverlayTrigger>
-                    <Button
-                      variant="outline-secondary"
-                      size="sm"
-                      className="ms-auto"
-                      disabled={recipe === ''}
-                      onClick={clearRecipe}
-                    >
-                      Clear
+                      <span aria-hidden="true">+ </span>Add recipe
                     </Button>
-                  </div>
-                  <Form.Control
-                    as="textarea"
-                    className="recipes-input recipes-textbox"
-                    rows={16}
-                    value={recipe}
-                    onChange={(event) => updateRecipe(event.target.value)}
-                    spellCheck={false}
-                  />
-                </Form.Group>
+                  </>
+                )}
               </Col>
 
               <Col md="auto" className="d-none d-md-block pt-5 fs-3" aria-hidden="true">

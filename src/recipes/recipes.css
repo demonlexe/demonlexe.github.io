@@ -13,6 +13,22 @@
   background-color: #fff;
 }
 
+.recipes-view-toggle {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.recipes-card {
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.recipes-scale {
+  flex: 0 0 5.5rem;
+}
+
 .recipes-icon-button {
   color: var(--bs-secondary-color);
 }
