@@ -39,6 +39,17 @@ describe('sanitizeLine', () => {
     )
   })
 
+  it.each([
+    ['1 cup flour https://amzn.to/3xYz?tag=abc', '1 cup flour '],
+    ['2 tbsp gochujang (http://example.com/gochujang)', '2 tbsp gochujang ()'],
+    ['1 tsp salt www.example.com/salt', '1 tsp salt '],
+    ['1 tsp salt <https://example.com>', '1 tsp salt '],
+    ['2 cups [bread flour](https://example.com/flour)', '2 cups bread flour'],
+    ['https://example.com/recipe', ''],
+  ])('removes links from %j', (input, expected) => {
+    expect(sanitizeLine(input)).toBe(expected)
+  })
+
   it('keeps bullet characters for stripBullet to remove', () => {
     expect(sanitizeLine('• 2 eggs')).toBe('• 2 eggs')
   })
@@ -131,6 +142,18 @@ describe('parseLine', () => {
       amount: { quantity: 3, unit: 'clove' },
     })
     expect(parseLine('▢ 🥚')).toBeNull()
+  })
+
+  it('drops links from the name and skips lines that are only a link', () => {
+    expect(parseLine('▢ 2 cups [bread flour](https://example.com/flour)')).toEqual({
+      name: 'bread flour',
+      amount: { quantity: 2, unit: 'cup' },
+    })
+    expect(parseLine('1 tbsp gochujang (https://amzn.to/abc)')).toEqual({
+      name: 'gochujang',
+      amount: { quantity: 1, unit: 'tbsp' },
+    })
+    expect(parseLine('• https://example.com/recipe')).toBeNull()
   })
 
   it('does not mistake a word starting with a unit for a unit', () => {

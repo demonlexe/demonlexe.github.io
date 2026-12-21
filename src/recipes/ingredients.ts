@@ -61,14 +61,23 @@ const UNIT_RE = /^([a-z]+)\.?(?:\s+|$)(.*)$/i
 // Bullets, dashes, checkboxes, and "1." / "1)" list numbering.
 const BULLET_RE = /^\s*(?:[-*+•·‣◦▪▫●○■□–—>☐☑☒✓✔]+|\[\s*[xX✓]?\s*\]|\d+[.)](?=\s))\s*/
 
+const MARKDOWN_LINK_RE = /\[([^\]]*)\]\([^\s)]*\)/g
+const URL_RE = /<?(?:https?:\/\/|www\.)[^\s<>()]+>?/gi
 const KEYCAP_RE = /[\d#*]\uFE0F?\u20E3/gu
 // Anything outside printable ASCII, whitespace, letters, combining marks, numbers (incl. ½),
 // and punctuation (incl. • and –): emoji, ▢ and other symbols, zero-width and control characters.
 const DISALLOWED_RE = /[^\x20-\x7E\s\p{L}\p{M}\p{N}\p{P}]|[\uFE00-\uFE0F\u20E3]/gu
 
-/** Removes emoji, symbols like the "▢" checkbox recipe sites add, and invisible characters. */
+/**
+ * Removes links (keeping a markdown link's text), emoji, symbols like the "▢" checkbox recipe
+ * sites add, and invisible characters.
+ */
 export function sanitizeLine(line: string): string {
-  return line.replace(KEYCAP_RE, '').replace(DISALLOWED_RE, '')
+  return line
+    .replace(MARKDOWN_LINK_RE, '$1')
+    .replace(URL_RE, '')
+    .replace(KEYCAP_RE, '')
+    .replace(DISALLOWED_RE, '')
 }
 
 export function stripBullet(line: string): string {
