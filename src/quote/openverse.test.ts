@@ -102,6 +102,17 @@ describe('searchOpenverse', () => {
       expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer tok-1')
     })
 
+    it('asks for 50 results per page with a key, and the anonymous maximum of 20 without one', async () => {
+      const pageSize = async (token: string | null) => {
+        const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ results: [], page_count: 0 }))
+        await searchOpenverse('moon', { fetchFn, auth: authWith(token) })
+        return new URL(String(fetchFn.mock.calls[0][0])).searchParams.get('page_size')
+      }
+
+      expect(await pageSize('tok-1')).toBe('50')
+      expect(await pageSize(null)).toBe('20')
+    })
+
     it('sends no Authorization header when no key is saved', async () => {
       const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ results: [], page_count: 0 }))
       await searchOpenverse('moon', { fetchFn, auth: authWith(null) })
@@ -122,6 +133,7 @@ describe('searchOpenverse', () => {
         expect(auth.dropToken).toHaveBeenCalled()
         expect(fetchFn).toHaveBeenCalledTimes(2)
         expect(fetchFn.mock.calls[1][1]?.headers).toBeUndefined()
+        expect(new URL(String(fetchFn.mock.calls[1][0])).searchParams.get('page_size')).toBe('20')
         expect(result.photos).toHaveLength(1)
       },
     )
