@@ -63,24 +63,28 @@ function SiteHeader<K extends string>({
           {badge}
         </div>
 
-        <NavbarToggle aria-controls="main-navbar-nav" />
+        {links.length > 0 && (
+          <>
+            <NavbarToggle aria-controls="main-navbar-nav" />
 
-        <NavbarCollapse id="main-navbar-nav" className="justify-content-end">
-          <Nav
-            className="ms-auto"
-            activeKey={activeKey}
-            onSelect={(eventKey) => {
-              const link = links.find((l) => l.key === eventKey)
-              if (link) onSelectLink?.(link.key)
-            }}
-          >
-            {links.map((link) => (
-              <NavLink key={link.key} eventKey={link.key} href={link.href}>
-                {link.label}
-              </NavLink>
-            ))}
-          </Nav>
-        </NavbarCollapse>
+            <NavbarCollapse id="main-navbar-nav" className="justify-content-end">
+              <Nav
+                className="ms-auto"
+                activeKey={activeKey}
+                onSelect={(eventKey) => {
+                  const link = links.find((l) => l.key === eventKey)
+                  if (link) onSelectLink?.(link.key)
+                }}
+              >
+                {links.map((link) => (
+                  <NavLink key={link.key} eventKey={link.key} href={link.href}>
+                    {link.label}
+                  </NavLink>
+                ))}
+              </Nav>
+            </NavbarCollapse>
+          </>
+        )}
       </Container>
     </Navbar>
   )

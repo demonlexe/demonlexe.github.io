@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PAGE_PATHS, siteConfig } from "./config.ts";
 import { yearsSince } from "./experience.ts";
@@ -204,6 +206,7 @@ describe("siteConfig", () => {
       expect(PAGE_PATHS).toEqual({
         portfolio: "rbx-portfolio/",
         recipes: "recipes-to-grocery-list/",
+        quote: "instagram-quote-generator/",
       });
     });
 
@@ -224,10 +227,11 @@ describe("siteConfig", () => {
       expect(siteConfig.landing.headshot).toBe("alexis-headshot.jpg");
     });
 
-    it("lists Roblox Portfolio first, then Recipes -> Grocery List", () => {
+    it("lists Roblox Portfolio first, then Recipes -> Grocery List, then the quote generator", () => {
       expect(siteConfig.landing.links.map((link) => [link.title, link.path, link.icon])).toEqual([
         ["Roblox Portfolio", PAGE_PATHS.portfolio, "roblox"],
         ["Recipes → Grocery List", PAGE_PATHS.recipes, "recipes"],
+        ["Instagram Quote Generator", PAGE_PATHS.quote, "quote"],
       ]);
     });
 
@@ -255,6 +259,34 @@ describe("siteConfig", () => {
       expect(siteConfig.recipes.seo.description.length).toBeGreaterThanOrEqual(70);
       expect(siteConfig.recipes.seo.description.length).toBeLessThanOrEqual(160);
       expect(siteConfig.recipes.seo.title).toMatch(/grocery list/i);
+    });
+  });
+
+  describe("quote", () => {
+    it("serves the quote generator SEO metadata from the quote path", () => {
+      expect(siteConfig.quote.path).toBe(PAGE_PATHS.quote);
+    });
+
+    it("keeps the quote title and description within search result limits", () => {
+      expect(siteConfig.quote.seo.title.length).toBeLessThanOrEqual(60);
+      expect(siteConfig.quote.seo.description.length).toBeGreaterThanOrEqual(70);
+      expect(siteConfig.quote.seo.description.length).toBeLessThanOrEqual(160);
+      expect(siteConfig.quote.seo.title).toMatch(/instagram quote generator/i);
+      expect(siteConfig.quote.seo.description).toMatch(/instagram quote/i);
+    });
+
+    it("targets quote image search keywords without duplicates", () => {
+      const keywords = siteConfig.quote.seo.keywords.map((k) => k.toLowerCase());
+      expect(keywords).toEqual(
+        expect.arrayContaining(["instagram quote generator", "quote maker", "quote image generator"]),
+      );
+      expect(new Set(keywords).size).toBe(keywords.length);
+      expect(keywords.length).toBeLessThanOrEqual(15);
+    });
+
+    it("previews with a sample quote image that exists under public/", () => {
+      expect(siteConfig.quote.seo.image).toMatch(/\.png$/);
+      expect(existsSync(resolve(import.meta.dirname, "../public", siteConfig.quote.seo.image))).toBe(true);
     });
   });
 });

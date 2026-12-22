@@ -92,6 +92,7 @@ export interface OtherWorkEntry {
 export const PAGE_PATHS = {
   portfolio: "rbx-portfolio/",
   recipes: "recipes-to-grocery-list/",
+  quote: "instagram-quote-generator/",
 } as const;
 
 /** Search metadata for the Roblox portfolio page. */
@@ -117,7 +118,7 @@ export interface PageSeo {
   description: string;
 }
 
-export type ToolIcon = "roblox" | "recipes";
+export type ToolIcon = "roblox" | "recipes" | "quote";
 
 export interface ToolLink {
   title: string;
@@ -146,6 +147,19 @@ export interface RecipesConfig {
   /** Page path under the site root, with a trailing slash. */
   path: string;
   seo: PageSeo;
+}
+
+export interface QuoteSeo extends PageSeo {
+  /** Target search keywords, most important first. */
+  keywords: readonly string[];
+  /** Social preview image under public/, relative to the site root. */
+  image: string;
+}
+
+export interface QuoteConfig {
+  /** Page path under the site root, with a trailing slash. */
+  path: string;
+  seo: QuoteSeo;
 }
 
 export interface PricingConfig {
@@ -182,6 +196,7 @@ export interface SiteConfig {
   /** The site root: a vertical card of links to each project. */
   landing: LandingConfig;
   recipes: RecipesConfig;
+  quote: QuoteConfig;
   analytics: {
     /** Google Tag Manager container loaded on every page in production builds. */
     gtmContainerId: string;
@@ -445,6 +460,12 @@ export const siteConfig: SiteConfig = {
         path: PAGE_PATHS.recipes,
         icon: "recipes",
       },
+      {
+        title: "Instagram Quote Generator",
+        description: "Square quote images with photo backgrounds",
+        path: PAGE_PATHS.quote,
+        icon: "quote",
+      },
     ],
     seo: {
       title: "Alexis Kaufman | Full-stack Developer",
@@ -458,6 +479,25 @@ export const siteConfig: SiteConfig = {
       title: "Recipes to Grocery List Calculator | DemonLexe",
       description:
         "Paste several recipes and get one combined grocery list with totals, plus a ready-made AI prompt that sorts it by store section.",
+    },
+  },
+  quote: {
+    path: PAGE_PATHS.quote,
+    seo: {
+      title: "Free Instagram Quote Generator | 1080x1080 Quote Maker",
+      description:
+        "Free Instagram quote maker: type a quote, pick a font and a free photo background, and download a 1080x1080 quote image. No sign-up, no watermark.",
+      keywords: [
+        "instagram quote generator",
+        "quote maker",
+        "quote image generator",
+        "instagram post maker",
+        "quote picture maker",
+        "free quote generator",
+        "quote on photo",
+        "1080x1080 image",
+      ],
+      image: "quote/og-image.png",
     },
   },
   analytics: {

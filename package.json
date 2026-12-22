@@ -13,7 +13,13 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
     "@fontsource/chakra-petch": "^5.3.0",
+    "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/im-fell-great-primer": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "bootstrap": "^5.3.9",
     "hero-patterns": "^2.1.0",
     "react": "^19.3.1",

@@ -50,6 +50,7 @@ describe('LandingPage', () => {
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Roblox PortfolioGames, pricing, and contact for commissions', '/rbx-portfolio/'],
       ['Recipes → Grocery ListCombine recipes into one shopping list', '/recipes-to-grocery-list/'],
+      ['Instagram Quote GeneratorSquare quote images with photo backgrounds', '/instagram-quote-generator/'],
     ])
   })
 
@@ -69,6 +70,9 @@ describe('LandingPage', () => {
     ).toBeInTheDocument()
     expect(
       within(screen.getByRole('link', { name: /Recipes → Grocery List/ })).getByTestId('tool-icon-recipes'),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('link', { name: /Instagram Quote Generator/ })).getByTestId('tool-icon-quote'),
     ).toBeInTheDocument()
   })
 

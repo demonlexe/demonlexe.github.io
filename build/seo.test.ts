@@ -4,6 +4,7 @@ import { siteConfig } from '../src/config.ts'
 import {
   buildJsonLd,
   buildLandingSeoTags,
+  buildQuoteSeoTags,
   buildRecipesSeoTags,
   buildRobotsTxt,
   buildSeoTags,
@@ -29,11 +30,21 @@ const config: SiteConfig = {
     links: [
       { title: 'Portfolio', description: 'Games', path: 'portfolio/', icon: 'roblox' },
       { title: 'Recipes', description: 'Lists', path: 'recipes/', icon: 'recipes' },
+      { title: 'Quote', description: 'Images', path: 'quote/', icon: 'quote' },
     ],
   },
   recipes: {
     path: 'recipes/',
     seo: { title: 'Recipes Title', description: 'Recipes description.' },
+  },
+  quote: {
+    path: 'quote/',
+    seo: {
+      title: 'Quote Title',
+      description: 'Quote description.',
+      keywords: ['quote maker', 'instagram quote'],
+      image: 'quote/og.png',
+    },
   },
 }
 
@@ -174,6 +185,54 @@ describe('buildRecipesSeoTags', () => {
   })
 })
 
+describe('buildQuoteSeoTags', () => {
+  const tags = buildQuoteSeoTags(config)
+
+  it('uses the quote title, description, keywords and page url', () => {
+    expect(tags.find((t) => t.tag === 'title')?.children).toBe('Quote Title')
+    expect(findTag(tags, 'meta', 'name', 'description')?.attrs?.content).toBe(
+      'Quote description.',
+    )
+    expect(findTag(tags, 'meta', 'name', 'keywords')?.attrs?.content).toBe(
+      'quote maker, instagram quote',
+    )
+    expect(findTag(tags, 'link', 'rel', 'canonical')?.attrs?.href).toBe(
+      'https://example.test/quote/',
+    )
+    expect(findTag(tags, 'meta', 'name', 'robots')?.attrs?.content).toBe('index, follow')
+  })
+
+  it('previews with a large sample quote image on social sites', () => {
+    expect(findTag(tags, 'meta', 'property', 'og:image')?.attrs?.content).toBe(
+      'https://example.test/quote/og.png',
+    )
+    expect(findTag(tags, 'meta', 'name', 'twitter:image')?.attrs?.content).toBe(
+      'https://example.test/quote/og.png',
+    )
+    expect(findTag(tags, 'meta', 'name', 'twitter:card')?.attrs?.content).toBe(
+      'summary_large_image',
+    )
+  })
+
+  it('describes the tool as a free WebApplication in JSON-LD', () => {
+    const script = findTag(tags, 'script', 'type', 'application/ld+json')
+    const data = JSON.parse(script!.children as string)
+    expect(data).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Quote Title',
+      description: 'Quote description.',
+      url: 'https://example.test/quote/',
+      image: 'https://example.test/quote/og.png',
+      applicationCategory: 'DesignApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    })
+    expect(data.keywords).toBe('quote maker, instagram quote')
+  })
+})
+
 describe('buildJsonLd', () => {
   const data = JSON.parse(buildJsonLd(config))
 
@@ -227,6 +286,7 @@ describe('buildSitemapXml', () => {
       'https://example.test/',
       'https://example.test/portfolio/',
       'https://example.test/recipes/',
+      'https://example.test/quote/',
     ])
   })
 
@@ -253,6 +313,11 @@ describe('seoPlugin', () => {
   it('injects the recipes tags into the recipes index.html', () => {
     const result = transform(seoPlugin(config), '<p></p>', '/recipes/index.html')
     expect(result.tags).toEqual(buildRecipesSeoTags(config))
+  })
+
+  it('injects the quote tags into the quote index.html', () => {
+    const result = transform(seoPlugin(config), '<p></p>', '/quote/index.html')
+    expect(result.tags).toEqual(buildQuoteSeoTags(config))
   })
 
   it('injects nothing into unknown pages', () => {
