@@ -8,6 +8,7 @@ export function htmlInputs(root: string) {
     landing: resolve(root, 'index.html'),
     portfolio: resolve(root, PAGE_PATHS.portfolio, 'index.html'),
     recipes: resolve(root, PAGE_PATHS.recipes, 'index.html'),
+    quote: resolve(root, PAGE_PATHS.quote, 'index.html'),
   }
 }
 

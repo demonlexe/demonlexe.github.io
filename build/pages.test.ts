@@ -14,6 +14,7 @@ describe('htmlInputs', () => {
       landing: resolve(root, 'index.html'),
       portfolio: resolve(root, PAGE_PATHS.portfolio, 'index.html'),
       recipes: resolve(root, PAGE_PATHS.recipes, 'index.html'),
+      quote: resolve(root, PAGE_PATHS.quote, 'index.html'),
     })
   })
 
@@ -21,6 +22,7 @@ describe('htmlInputs', () => {
     ['landing', '/src/landing/main.tsx'],
     ['portfolio', '/src/main.tsx'],
     ['recipes', '/src/recipes/main.tsx'],
+    ['quote', '/src/quote/main.tsx'],
   ] as const)('has a %s index.html that loads %s', (page, entry) => {
     const file = inputs[page]
     expect(existsSync(file), file).toBe(true)

@@ -1,0 +1,168 @@
+.quote-intro {
+  max-width: 48rem;
+}
+
+.quote-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.quote-textbox,
+.quote-textbox:focus {
+  background-color: #fff;
+}
+
+.quote-input {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.quote-font-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+/* Undo ButtonGroup's joined borders so each font reads as its own card. */
+.quote-font-grid > .quote-font-option.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--bs-border-radius-lg);
+  background-color: #fff;
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+.quote-font-grid > .btn-check:checked + .quote-font-option.btn {
+  border-color: transparent;
+  background-image: var(--brand-gradient);
+  color: #fff;
+}
+
+.quote-choice {
+  background-color: #fff;
+}
+
+.quote-color-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quote-quotee-input {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.quote-swatch {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #6c757d;
+  border-radius: 50%;
+}
+
+.quote-swatch--black {
+  background-color: #000;
+}
+
+.quote-swatch--white {
+  background-color: #fff;
+}
+
+.quote-preview {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--bs-border-radius-lg);
+  background-color: #dee2e6;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.quote-preview__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.quote-preview__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+.quote-preview__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #6c757d;
+}
+
+@media (min-width: 992px) {
+  .quote-preview-col {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.quote-download {
+  border: none;
+  background-image: var(--brand-gradient);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.quote-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.5rem;
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.quote-photo-option {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: var(--bs-border-radius);
+  background-color: #dee2e6;
+}
+
+.quote-photo-option img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quote-photo-option:hover,
+.quote-photo-option:focus-visible {
+  border-color: #1d4ed8;
+}
+
+.quote-photo-option[aria-pressed='true'] {
+  border-color: #5b21b6;
+}
+
+/* Black on the left, the untouched photo in the middle, white on the right. */
+.quote-tone-range::-webkit-slider-runnable-track {
+  border: 1px solid #adb5bd;
+  background: linear-gradient(90deg, #000, #9ca3af 50%, #fff);
+}
+
+.quote-tone-range::-moz-range-track {
+  border: 1px solid #adb5bd;
+  background: linear-gradient(90deg, #000, #9ca3af 50%, #fff);
+}

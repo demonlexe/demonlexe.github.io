@@ -53,6 +53,8 @@ interface PageMeta {
   image?: string
   /** Defaults to the Roblox username. */
   siteName?: string
+  /** Defaults to `summary`; use `summary_large_image` for a big preview. */
+  twitterCard?: 'summary' | 'summary_large_image'
 }
 
 function buildPageTags(config: SiteConfig, page: PageMeta): HtmlTagDescriptor[] {
@@ -85,7 +87,7 @@ function buildPageTags(config: SiteConfig, page: PageMeta): HtmlTagDescriptor[] 
     meta('property', 'og:site_name', page.siteName ?? profile.username),
     meta('property', 'og:image', image),
 
-    meta('name', 'twitter:card', 'summary'),
+    meta('name', 'twitter:card', page.twitterCard ?? 'summary'),
     meta('name', 'twitter:title', page.title),
     meta('name', 'twitter:description', page.description),
     meta('name', 'twitter:image', image),
@@ -128,6 +130,45 @@ export function buildRecipesSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
   return buildPageTags(config, { ...recipes.seo, url: `${siteUrl(config)}${recipes.path}` })
 }
 
+/** Head tags for the Instagram Quote Generator page, including WebApplication JSON-LD. */
+export function buildQuoteSeoTags(config: SiteConfig): HtmlTagDescriptor[] {
+  const { title, description, keywords, image } = config.quote.seo
+  const url = `${siteUrl(config)}${config.quote.path}`
+  const imageUrl = `${siteUrl(config)}${image}`
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    url,
+    image: imageUrl,
+    keywords: keywords.join(', '),
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  }
+
+  return [
+    ...buildPageTags(config, {
+      title,
+      description,
+      keywords,
+      url,
+      image: imageUrl,
+      twitterCard: 'summary_large_image',
+    }),
+    {
+      tag: 'script',
+      attrs: { type: 'application/ld+json' },
+      children: JSON.stringify(jsonLd).replaceAll('<', '\\u003c'),
+      injectTo: 'head',
+    },
+  ]
+}
+
 export function buildRobotsTxt(config: SiteConfig): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl(config)}${SITEMAP_FILENAME}\n`
 }
@@ -158,6 +199,7 @@ export function seoPlugin(config: SiteConfig): Plugin {
         '/index.html': () => buildLandingSeoTags(config),
         [`/${config.seo.path}index.html`]: () => buildSeoTags(config),
         [`/${config.recipes.path}index.html`]: () => buildRecipesSeoTags(config),
+        [`/${config.quote.path}index.html`]: () => buildQuoteSeoTags(config),
       }
       return {
         html: html.replaceAll('{{years}}', String(yearsSince(config.profile.careerStartYear))),
