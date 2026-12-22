@@ -55,6 +55,11 @@ describe('App', () => {
     })
   })
 
+  it('leaves the "Report an issue" link off the portfolio footer', () => {
+    render(<App />)
+    expect(screen.queryByRole('link', { name: 'Report an issue' })).not.toBeInTheDocument()
+  })
+
   it('shows total visits and community members in About Me', async () => {
     render(<App />)
 

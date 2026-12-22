@@ -445,7 +445,7 @@ function RecipesPage() {
         </section>
       </main>
 
-      <Footer title="Recipes to Grocery List" />
+      <Footer title="Recipes to Grocery List" showReportIssue />
     </div>
   )
 }

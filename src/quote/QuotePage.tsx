@@ -444,7 +444,7 @@ function QuotePage() {
         </section>
       </main>
 
-      <Footer title="Instagram Quote Generator" />
+      <Footer title="Instagram Quote Generator" showReportIssue />
     </div>
   )
 }

@@ -69,6 +69,15 @@ describe('QuotePage', () => {
     expect(within(section).getAllByText(/free/i).length).toBeGreaterThan(0)
   })
 
+  it('has a "Report an issue" link in the footer', async () => {
+    await renderPage()
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'Report an issue' })).toHaveAttribute(
+      'href',
+      'https://github.com/demonlexe/demonlexe.github.io/issues',
+    )
+  })
+
   it('has no empty navigation menu in the header', async () => {
     await renderPage()
     expect(screen.queryByRole('button', { name: 'Toggle navigation' })).not.toBeInTheDocument()
