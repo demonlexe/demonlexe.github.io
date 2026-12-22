@@ -10,6 +10,7 @@ import { trackEvent } from '../analytics.ts'
 import Footer from '../components/Footer.tsx'
 import SiteHeader from '../components/SiteHeader.tsx'
 import type { StockPhoto } from './openverse.ts'
+import OpenverseKeySettings from './OpenverseKeySettings.tsx'
 import PhotoSearch from './PhotoSearch.tsx'
 import { renderQuotePng } from './preview.ts'
 import { QUOTE_FONTS, type QuoteePlacement, type TextColor } from './render.ts'
@@ -393,7 +394,10 @@ function QuotePage() {
                 </Row>
 
                 <div>
-                  <div className="quote-label mb-2">Background photo</div>
+                  <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div className="quote-label">Background photo</div>
+                    <OpenverseKeySettings />
+                  </div>
                   <PhotoSearch
                     selectedId={photo?.id ?? null}
                     onPick={pickPhoto}

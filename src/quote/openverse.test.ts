@@ -88,4 +88,42 @@ describe('searchOpenverse', () => {
       rateLimited: false,
     })
   })
+
+  describe('with the user’s Openverse API key', () => {
+    function authWith(token: string | null) {
+      return { getToken: vi.fn(async () => token), dropToken: vi.fn() }
+    }
+
+    it('sends the cached access token as a bearer token', async () => {
+      const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ results: [], page_count: 0 }))
+      await searchOpenverse('moon', { fetchFn, auth: authWith('tok-1') })
+
+      const [, init] = fetchFn.mock.calls[0]
+      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer tok-1')
+    })
+
+    it('sends no Authorization header when no key is saved', async () => {
+      const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ results: [], page_count: 0 }))
+      await searchOpenverse('moon', { fetchFn, auth: authWith(null) })
+
+      expect(fetchFn.mock.calls[0][1]?.headers).toBeUndefined()
+    })
+
+    it.each([401, 403])(
+      'drops a token Openverse rejects (%i) and repeats the search anonymously',
+      async (status) => {
+        const fetchFn = vi
+          .fn<typeof fetch>()
+          .mockResolvedValueOnce(jsonResponse({ detail: 'Invalid token' }, status))
+          .mockResolvedValueOnce(jsonResponse({ results: [apiImage], page_count: 1 }))
+        const auth = authWith('tok-1')
+        const result = await searchOpenverse('moon', { fetchFn, auth })
+
+        expect(auth.dropToken).toHaveBeenCalled()
+        expect(fetchFn).toHaveBeenCalledTimes(2)
+        expect(fetchFn.mock.calls[1][1]?.headers).toBeUndefined()
+        expect(result.photos).toHaveLength(1)
+      },
+    )
+  })
 })

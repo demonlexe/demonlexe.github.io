@@ -1,3 +1,5 @@
+import { dropAccessToken, getAccessToken } from './openverseAuth.ts'
+
 const SEARCH_URL = 'https://api.openverse.org/v1/images/'
 const PAGE_SIZE = 20
 /** CC0 and Public Domain Mark: free to use without crediting the creator. */
@@ -48,9 +50,17 @@ function licenseLabel(license: string, version: string): string {
   return `${name} ${version}`.trim()
 }
 
+/** Supplies the user's Openverse access token, if they added an API key. */
+export interface OpenverseAuth {
+  getToken(): Promise<string | null>
+  dropToken(): void
+}
+
+const savedKeyAuth: OpenverseAuth = { getToken: () => getAccessToken(), dropToken: dropAccessToken }
+
 export async function searchOpenverse(
   query: string,
-  { page = 1, fetchFn = fetch }: { page?: number; fetchFn?: typeof fetch } = {},
+  { page = 1, fetchFn = fetch, auth = savedKeyAuth }: { page?: number; fetchFn?: typeof fetch; auth?: OpenverseAuth } = {},
 ): Promise<{ photos: StockPhoto[]; hasMore: boolean }> {
   const url = new URL(SEARCH_URL)
   url.search = new URLSearchParams({
@@ -60,7 +70,12 @@ export async function searchOpenverse(
     license: LICENSES,
   }).toString()
 
-  const response = await fetchFn(url)
+  const token = await auth.getToken()
+  let response = token ? await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } }) : await fetchFn(url)
+  if (token && (response.status === 401 || response.status === 403)) {
+    auth.dropToken()
+    response = await fetchFn(url)
+  }
   if (!response.ok) {
     throw new OpenverseError(`Openverse search failed (${response.status})`, response.status === 429)
   }

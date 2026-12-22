@@ -283,6 +283,12 @@ describe('QuotePage', () => {
       expect(screen.queryByTestId('photo-credit')).not.toBeInTheDocument()
     })
 
+    it('has an "Add API key" button in the Background photo header', async () => {
+      await renderPage()
+      const header = screen.getByText('Background photo').parentElement!
+      expect(within(header).getByRole('button', { name: 'Add API key' })).toBeInTheDocument()
+    })
+
     it('has no separate link to switch back to the moon photo', async () => {
       search$.mockResolvedValue({ photos: [photo], hasMore: false })
       await renderPage()
