@@ -35,6 +35,15 @@ describe('RecipesPage', () => {
     expect(screen.queryByTestId('availability-lozenge')).not.toBeInTheDocument()
   })
 
+  it('has a "Report an issue" link in the footer', () => {
+    render(<RecipesPage />)
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'Report an issue' })).toHaveAttribute(
+      'href',
+      'https://github.com/demonlexe/demonlexe.github.io/issues',
+    )
+  })
+
   it('names the calculator in the page heading', () => {
     render(<RecipesPage />)
 
